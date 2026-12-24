@@ -1723,6 +1723,7 @@ AddButton(SpectateButtons,"▶  Espectar",StartSpectate,1)
 AddButton(SpectateButtons,"■  Parar",StopSpectate,2)
 
 -- SISTEMA GAZE EMOTES INTEGRADO AO CLOUD X / ABA JOGADOR
+;(function()
 -- Port dos recursos principais: catálogo, busca, salvos/favoritos, IDs personalizados,
 -- reprodução, parada, velocidade, loop, prioridade e parar ao mover.
 AddSection(PlayerPage,"GAZE EMOTES",6)
@@ -2153,6 +2154,8 @@ AddButton(PlayerPage,"↻  Restaurar configurações",function()
     GazeNotify("Configurações restauradas")
 end,21)
 
+
+end)()
 
 -- Função imediata: cria um escopo de compilação separado para roupas/visuais.
 ;(function()
