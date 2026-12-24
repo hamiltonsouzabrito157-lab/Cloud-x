@@ -179,7 +179,9 @@ CreateNav("Combate","⚔",1)
 CreateNav("Visual","◉",2)
 CreateNav("Movimento","➤",3)
 CreateNav("Personalizar","✿",4)
+CreateNav("Estilo","✧",5)
 local CombatPage,VisualPage,MovementPage,CustomizePage=CreatePage("Combate"),CreatePage("Visual"),CreatePage("Movimento"),CreatePage("Personalizar")
+local EffectsPage=CreatePage("Estilo")
 local function UpdateLayout()
 local v=Camera.ViewportSize
 local w=math.max(300,math.min(600,v.X-20))
@@ -402,6 +404,152 @@ return c
 end
 build(AddESPList,AddESPSlider)
 return wrap
+end
+
+-- ESTILO: AURA E TITULO PERSONALIZADO (efeitos locais)
+do
+local AuraColors={
+    {"Roxo",Color3.fromRGB(170,70,255)},
+    {"Azul",Color3.fromRGB(55,145,255)},
+    {"Rosa",Color3.fromRGB(255,85,190)},
+    {"Vermelho",Color3.fromRGB(255,65,75)},
+    {"Verde",Color3.fromRGB(65,235,135)},
+    {"Dourado",Color3.fromRGB(255,195,55)},
+    {"Ciano",Color3.fromRGB(45,225,235)},
+    {"Branco",Color3.fromRGB(245,245,255)}
+}
+local AuraEnabled=false
+local AuraColorIndex=1
+local AuraHighlight=nil
+local AuraLight=nil
+local TitleEnabled=false
+local TitleText="CLOUD X"
+local TitleColorIndex=1
+local TitleGui=nil
+
+local function GetStyleCharacter()
+    local char=LocalPlayer.Character
+    if not char then return nil,nil end
+    return char,char:FindFirstChild("Head")
+end
+local function ClearAura()
+    if AuraHighlight then AuraHighlight:Destroy() AuraHighlight=nil end
+    if AuraLight then AuraLight:Destroy() AuraLight=nil end
+end
+local function ApplyAura()
+    ClearAura()
+    if not AuraEnabled then return end
+    local char=LocalPlayer.Character
+    local root=char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
+    if not char or not root then return end
+    local color=AuraColors[AuraColorIndex][2]
+    local h=Instance.new("Highlight")
+    h.Name="CloudX_Aura"
+    h.Adornee=char
+    h.DepthMode=Enum.HighlightDepthMode.Occluded
+    h.FillColor=color
+    h.OutlineColor=color
+    h.FillTransparency=0.72
+    h.OutlineTransparency=0.08
+    h.Parent=char
+    AuraHighlight=h
+    local light=Instance.new("PointLight")
+    light.Name="CloudX_AuraLight"
+    light.Color=color
+    light.Brightness=0.7
+    light.Range=10
+    light.Shadows=false
+    light.Parent=root
+    AuraLight=light
+end
+local function ClearTitle()
+    if TitleGui then TitleGui:Destroy() TitleGui=nil end
+end
+local function ApplyTitle()
+    ClearTitle()
+    if not TitleEnabled then return end
+    local char,head=GetStyleCharacter()
+    if not char or not head then return end
+    local gui=Instance.new("BillboardGui")
+    gui.Name="CloudX_CustomTitle"
+    gui.Adornee=head
+    gui.AlwaysOnTop=false
+    gui.LightInfluence=0
+    gui.Size=UDim2.fromOffset(190,42)
+    gui.StudsOffset=Vector3.new(0,2.7,0)
+    gui.MaxDistance=150
+    gui.Parent=head
+    local label=Instance.new("TextLabel")
+    label.Name="Title"
+    label.Size=UDim2.fromScale(1,1)
+    label.BackgroundTransparency=1
+    label.Text=TitleText~="" and TitleText or "CLOUD X"
+    label.TextColor3=AuraColors[TitleColorIndex][2]
+    label.TextSize=18
+    label.Font=Enum.Font.GothamBold
+    label.TextScaled=false
+    label.TextStrokeColor3=Color3.fromRGB(15,10,22)
+    label.TextStrokeTransparency=0.18
+    label.Parent=gui
+    TitleGui=gui
+end
+
+AddSection(EffectsPage,"AURA DO PERSONAGEM",1)
+local AuraToggleButton=AddButton(EffectsPage,"✦  Ativar aura",function()
+    AuraEnabled=not AuraEnabled
+    ApplyAura()
+    AuraToggleButton.Text=AuraEnabled and "✓  Aura ativada" or "✦  Ativar aura"
+    Notify(AuraEnabled and "Aura ativada" or "Aura desativada")
+end,2)
+AddButton(EffectsPage,"🎨  Mudar cor da aura",function()
+    AuraColorIndex=AuraColorIndex%#AuraColors+1
+    ApplyAura()
+    Notify("Aura: "..AuraColors[AuraColorIndex][1])
+end,3)
+AddSection(EffectsPage,"TÍTULO PERSONALIZADO",4)
+local TitleInput=New("TextBox",{
+    Size=U2(1,0,0,38),BackgroundColor3=Colors.Card,BorderSizePixel=0,
+    Text=TitleText,PlaceholderText="Digite seu título...",
+    PlaceholderColor3=Colors.Muted,TextColor3=Colors.Text,
+    TextSize=12,Font=G,ClearTextOnFocus=false,LayoutOrder=5
+},EffectsPage)
+Corner(TitleInput,8)
+Stroke(TitleInput,"AccentDark",1,0.6)
+TitleInput.FocusLost:Connect(function()
+    TitleText=string.sub(TitleInput.Text or "",1,24)
+    TitleInput.Text=TitleText
+    if TitleEnabled then ApplyTitle() end
+end)
+local TitleToggleButton=AddButton(EffectsPage,"✧  Mostrar título",function()
+    TitleEnabled=not TitleEnabled
+    ApplyTitle()
+    TitleToggleButton.Text=TitleEnabled and "✓  Título visível" or "✧  Mostrar título"
+    Notify(TitleEnabled and "Título ativado" or "Título ocultado")
+end,6)
+AddButton(EffectsPage,"🎨  Mudar cor do título",function()
+    TitleColorIndex=TitleColorIndex%#AuraColors+1
+    if TitleEnabled then ApplyTitle() end
+    Notify("Título: "..AuraColors[TitleColorIndex][1])
+end,7)
+AddButton(EffectsPage,"↩  Restaurar estilo",function()
+    AuraEnabled=false
+    TitleEnabled=false
+    AuraColorIndex=1
+    TitleColorIndex=1
+    TitleText="CLOUD X"
+    TitleInput.Text=TitleText
+    AuraToggleButton.Text="✦  Ativar aura"
+    TitleToggleButton.Text="✧  Mostrar título"
+    ClearAura()
+    ClearTitle()
+    Notify("Estilo restaurado")
+end,8)
+
+Connect(LocalPlayer.CharacterAdded,function()
+    task.wait(0.8)
+    if AuraEnabled then ApplyAura() end
+    if TitleEnabled then ApplyTitle() end
+end)
 end
 
 -- COMBATE
