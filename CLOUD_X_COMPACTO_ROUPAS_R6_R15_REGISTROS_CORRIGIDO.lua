@@ -1811,7 +1811,7 @@ local function GazeResolveAnimationId(assetId)
     if not id then return nil end
     if GazeResolvedIds[id] then return GazeResolvedIds[id] end
     local resolved=nil
-    -- Resolução direcionada ao rig R6: procura uma animação de movimento
+    -- Resolução direcionada ao rig R15: procura uma animação de movimento
     -- fora da pasta Idle no Animate do modelo R6.
     pcall(function()
         local description=Instance.new("HumanoidDescription")
@@ -1821,7 +1821,7 @@ local function GazeResolveAnimationId(assetId)
         description.FallAnimation=id
         description.ClimbAnimation=id
         description.SwimAnimation=id
-        local model=Players:CreateHumanoidModelFromDescription(description,Enum.HumanoidRigType.R6)
+        local model=Players:CreateHumanoidModelFromDescription(description,Enum.HumanoidRigType.R15)
         local animate=model:FindFirstChild("Animate")
         if animate then
             for _,folder in ipairs(animate:GetChildren()) do
@@ -2043,7 +2043,7 @@ local function GazeSearchCatalog(nextPage)
                 GazeCatalogPages:AdvanceToNextPageAsync()
                 return GazeCatalogPages
             end
-            -- O catálogo é exibido para teste no modo R6.
+            -- O catálogo é exibido para teste no modo R15.
             -- Não usar o fallback antigo de uma única dança para R6.
             return GazeAvatarEditor:SearchCatalog(GazeMakeSearchParams(GazeSearchBox and GazeSearchBox.Text or ""))
         end)
@@ -2101,7 +2101,7 @@ GazeSearchButton.Activated:Connect(function() GazeSearchCatalog(false) end)
 GazeSearchBox.FocusLost:Connect(function(enter) if enter then GazeSearchCatalog(false) end end)
 
 GazeStatus=Txt(EmotesPage,{
-    Size=U2(1,0,0,18),Text="Catálogo de emotes • modo R6",
+    Size=U2(1,0,0,18),Text="Catálogo de emotes • modo R15",
     TextSize=10,Font=G,TextXAlignment=LEFT,LayoutOrder=4
 },"Muted")
 local GazeResultsFrame=New("ScrollingFrame",{
