@@ -1,5 +1,6 @@
 -- CLOUD X COMPACTO 1/7
 -- Apelidos: U2=UDim2.new UO=fromOffset US=fromScale V2=Vector2.new RGB=Color3.fromRGB G/GB=Gotham/Bold
+print("[CLOUD X BUILD] ACCESS-UI-2 / MOBILE-SIDEBAR-FIX")
 print("[CLOUD X DEBUG] 1 - arquivo iniciou")
 local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
@@ -325,7 +326,7 @@ local SaveButton=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-12,0.5,0
 Bind(SaveButton,"BackgroundColor3","Accent")
 Corner(SaveButton,8)-- CLOUD X COMPACTO 2/7
 local Body=New("Frame",{Position=UO(0,52),Size=U2(1,0,1,-102),BackgroundTransparency=1},Main)
-local Sidebar=New("Frame",{Size=U2(0,130,1,0),BorderSizePixel=0},Body)
+local Sidebar=New("ScrollingFrame",{Name="Sidebar",Size=U2(0,130,1,0),BorderSizePixel=0,CanvasSize=U2(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=2,ScrollingDirection=Enum.ScrollingDirection.Y},Body)
 Bind(Sidebar,"BackgroundColor3","Side")
 List(Sidebar,4)
 New("UIPadding",{PaddingTop=UDim.new(0,10),PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,8)},Sidebar)
@@ -356,7 +357,7 @@ StyleNav()
 Content.CanvasPosition=Vector2.zero
 end
 local function CreateNav(n,s,o)
-local b=New("TextButton",{Name=n,Size=U2(1,0,0,32),BackgroundTransparency=1,Text=s.."   "..n,TextSize=13,Font=G,TextXAlignment=LEFT,AutoButtonColor=false,LayoutOrder=o},Sidebar)
+local b=New("TextButton",{Name=n,Size=U2(1,-4,0,30),BackgroundTransparency=1,Text=s.."  "..n,TextSize=12,Font=G,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd,AutoButtonColor=false,LayoutOrder=o},Sidebar)
 Bind(b,"BackgroundColor3","AccentDark")
 Corner(b,9)
 New("UIPadding",{PaddingLeft=UDim.new(0,10)},b)
@@ -380,7 +381,8 @@ local s=nr and 108 or 130
 Sidebar.Size=U2(0,s,1,0)
 Content.Position=U2(0,s,0,0)
 Content.Size=U2(1,-s,1,0)
-for _,b in pairs(NavButtons)do b.TextSize=nr and 11 or 13 end
+for _,b in pairs(NavButtons)do b.TextSize=nr and 10 or 12 end
+Sidebar.ScrollBarImageColor3=Colors.Accent
 end
 UpdateLayout()
 Connect(Camera:GetPropertyChangedSignal("ViewportSize"),UpdateLayout)
