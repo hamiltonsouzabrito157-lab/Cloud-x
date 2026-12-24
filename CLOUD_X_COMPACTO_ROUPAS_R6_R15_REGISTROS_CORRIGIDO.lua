@@ -1805,10 +1805,14 @@ local function GazeStop()
         GazeCurrentAnimation=nil
     end
 end
+local GazeResolvedIds={}
 local function GazeResolveAnimationId(assetId)
     local id=tonumber(assetId)
     if not id then return nil end
+    if GazeResolvedIds[id] then return GazeResolvedIds[id] end
     local resolved=nil
+    -- Mesmo método usado pelo GazeOld: procura uma animação de movimento
+    -- fora da pasta Idle no Animate do modelo R15.
     pcall(function()
         local description=Instance.new("HumanoidDescription")
         description.WalkAnimation=id
@@ -1820,17 +1824,43 @@ local function GazeResolveAnimationId(assetId)
         local model=Players:CreateHumanoidModelFromDescription(description,Enum.HumanoidRigType.R15)
         local animate=model:FindFirstChild("Animate")
         if animate then
-            for _,obj in ipairs(animate:GetDescendants()) do
-                if obj:IsA("Animation") and obj.AnimationId~="" then
-                    local found=tonumber(obj.AnimationId:match("%d+"))
-                    if found then resolved=found break end
+            for _,folder in ipairs(animate:GetChildren()) do
+                if folder:IsA("Folder") and string.lower(folder.Name)~="idle" then
+                    for _,obj in ipairs(folder:GetChildren()) do
+                        if obj:IsA("Animation") and obj.AnimationId~="" then
+                            resolved=tonumber(obj.AnimationId:match("%d+"))
+                            if resolved then break end
+                        end
+                    end
                 end
+                if resolved then break end
             end
         end
         model:Destroy()
         description:Destroy()
     end)
-    return resolved or id
+    -- Alguns emotes são pacotes que contêm a animação real dentro do asset.
+    if not resolved then
+        pcall(function()
+            local objects=game:GetObjects("rbxassetid://"..tostring(id))
+            if objects and objects[1] then
+                local function scan(object)
+                    if object:IsA("Animation") and object.AnimationId~="" then
+                        resolved=tonumber(object.AnimationId:match("%d+"))
+                        if resolved then return end
+                    end
+                    for _,child in ipairs(object:GetChildren()) do
+                        if not resolved then scan(child) end
+                    end
+                end
+                scan(objects[1])
+                for _,object in ipairs(objects) do pcall(function() object:Destroy() end) end
+            end
+        end)
+    end
+    resolved=resolved or id
+    GazeResolvedIds[id]=resolved
+    return resolved
 end
 local function GazeRefreshCharacter(character)
     GazeCharacter=character
