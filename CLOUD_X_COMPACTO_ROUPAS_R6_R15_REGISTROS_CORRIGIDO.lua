@@ -1892,8 +1892,9 @@ local function GazePlay(assetId,label)
         GazeNotify("Falha ao carregar animação para "..(rig==Enum.HumanoidRigType.R6 and "R6" or "R15"))
         return
     end
+    GazeAnimator=GazeHumanoid:FindFirstChildOfClass("Animator")
     local priority=GazeConfig["High Priority"] and Enum.AnimationPriority.Action4 or Enum.AnimationPriority.Action
-    if GazeConfig["Stop Other Animations On Play"] then
+    if GazeConfig["Stop Other Animations On Play"] and GazeAnimator then
         for _,playing in ipairs(GazeAnimator:GetPlayingAnimationTracks()) do
             if playing~=track then pcall(function() playing:Stop(GazeConfig["Fade Out"]) end) end
         end
