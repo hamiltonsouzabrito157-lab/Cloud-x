@@ -495,7 +495,8 @@ local function ApplyTitle()
 end
 
 AddSection(EffectsPage,"AURA DO PERSONAGEM",1)
-local AuraToggleButton=AddButton(EffectsPage,"✦  Ativar aura",function()
+local AuraToggleButton
+AuraToggleButton=AddButton(EffectsPage,"✦  Ativar aura",function()
     AuraEnabled=not AuraEnabled
     ApplyAura()
     AuraToggleButton.Text=AuraEnabled and "✓  Aura ativada" or "✦  Ativar aura"
@@ -520,7 +521,8 @@ TitleInput.FocusLost:Connect(function()
     TitleInput.Text=TitleText
     if TitleEnabled then ApplyTitle() end
 end)
-local TitleToggleButton=AddButton(EffectsPage,"✧  Mostrar título",function()
+local TitleToggleButton
+TitleToggleButton=AddButton(EffectsPage,"✧  Mostrar título",function()
     TitleEnabled=not TitleEnabled
     ApplyTitle()
     TitleToggleButton.Text=TitleEnabled and "✓  Título visível" or "✧  Mostrar título"
