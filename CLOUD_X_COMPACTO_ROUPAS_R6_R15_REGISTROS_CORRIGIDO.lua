@@ -470,7 +470,8 @@ if CloudXIsAdmin then
     local AdminPage=CreatePage("Administrador")
     AddSection(AdminPage,"GERAR KEY FREE",1)
     local AdminDurationIndex=1
-    local AdminDurationButton=AddButton(AdminPage,"Duração: "..CloudXKeyOptions[AdminDurationIndex].Name.."  ▾",function()
+    local AdminDurationButton
+    AdminDurationButton=AddButton(AdminPage,"Duração: "..CloudXKeyOptions[AdminDurationIndex].Name.."  ▾",function()
         AdminDurationIndex=AdminDurationIndex%#CloudXKeyOptions+1
         AdminDurationButton.Text="Duração: "..CloudXKeyOptions[AdminDurationIndex].Name.."  ▾"
     end,2)
