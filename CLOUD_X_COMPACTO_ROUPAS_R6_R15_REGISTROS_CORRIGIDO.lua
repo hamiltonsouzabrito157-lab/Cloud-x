@@ -1927,6 +1927,7 @@ local function GazeMakeSearchParams(keyword)
     params.SalesTypeFilter=Enum.SalesTypeFilter.All
     params.AssetTypes={Enum.AvatarAssetType.EmoteAnimation}
     params.IncludeOffSale=true
+    params.SortType=Enum.CatalogSortType.Relevance
     params.Limit=30
     return params
 end
@@ -2002,15 +2003,8 @@ local function GazeSearchCatalog(nextPage)
                 GazeCatalogPages:AdvanceToNextPageAsync()
                 return GazeCatalogPages
             end
-            if GazeHumanoid and GazeHumanoid.RigType==Enum.HumanoidRigType.R6 then
-                return {
-                    IsFinished=true,
-                    GetCurrentPage=function()
-                        return {{Id=115314801778772,Name="Dance If Youre The Best",AssetId=115314801778772,Price=0}}
-                    end,
-                    AdvanceToNextPageAsync=function() end
-                }
-            end
+            -- O catálogo oficial deve ser consultado em R6 e R15.
+            -- Não usar o fallback antigo de uma única dança para R6.
             return GazeAvatarEditor:SearchCatalog(GazeMakeSearchParams(GazeSearchBox and GazeSearchBox.Text or ""))
         end)
         if ok and result then
