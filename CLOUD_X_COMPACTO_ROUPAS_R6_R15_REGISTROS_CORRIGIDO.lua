@@ -12,6 +12,119 @@ local U2,UO,US,V2,RGB=UDim2.new,UDim2.fromOffset,UDim2.fromScale,Vector2.new,Col
 local G,GB,LEFT,LO,AY=Enum.Font.Gotham,Enum.Font.GothamBold,Enum.TextXAlignment.Left,Enum.SortOrder.LayoutOrder,Enum.AutomaticSize.Y
 local WHITE=Color3.new(1,1,1)
 
+-- CLOUD X KEY SYSTEM (LOCAL / SEM SERVIDOR)
+local CloudXAdminKey = "veteranorbx"
+local CloudXKeyFile = "CloudX_Keys.json"
+local CloudXKeys = {}
+local CloudXIsAdmin = false
+local CloudXKeyOptions = {
+    {Name="1 minuto",Seconds=60},{Name="2 minutos",Seconds=120},
+    {Name="3 minutos",Seconds=180},{Name="4 minutos",Seconds=240},
+    {Name="1 hora",Seconds=3600},{Name="2 dias",Seconds=172800},
+    {Name="7 dias",Seconds=604800},{Name="30 dias",Seconds=2592000}
+}
+local function CloudXLoadKeys()
+    if type(readfile)=="function" then
+        local ok,data=pcall(function() return HttpService:JSONDecode(readfile(CloudXKeyFile)) end)
+        if ok and type(data)=="table" then CloudXKeys=data end
+    end
+end
+local function CloudXSaveKeys()
+    if type(writefile)=="function" then
+        pcall(function() writefile(CloudXKeyFile,HttpService:JSONEncode(CloudXKeys)) end)
+    end
+end
+CloudXLoadKeys()
+local function CloudXCheckKey(value)
+    value=tostring(value or ""):gsub("^%s+",""):gsub("%s+$","")
+    if value==CloudXAdminKey then CloudXIsAdmin=true return true,"Administrador" end
+    local entry=CloudXKeys[value]
+    if type(entry)~="table" then return false,"Key inválida" end
+    if tonumber(entry.Expires or 0)<=os.time() then
+        CloudXKeys[value]=nil
+        CloudXSaveKeys()
+        return false,"Essa Key expirou"
+    end
+    -- O vínculo é local: a Key fica registrada no arquivo deste aparelho.
+    if entry.Bound and entry.Bound~=true then return false,"Key já vinculada" end
+    entry.Bound=true
+    CloudXSaveKeys()
+    CloudXIsAdmin=false
+    return true,"Acesso liberado"
+end
+local PlayerGui=LocalPlayer:WaitForChild("PlayerGui")
+local oldLogin=PlayerGui:FindFirstChild("CloudX_KeyLogin")
+if oldLogin then oldLogin:Destroy() end
+local LoginGui=Instance.new("ScreenGui")
+LoginGui.Name="CloudX_KeyLogin"
+LoginGui.ResetOnSpawn=false
+LoginGui.IgnoreGuiInset=true
+LoginGui.Parent=PlayerGui
+local LoginFrame=Instance.new("Frame")
+LoginFrame.AnchorPoint=Vector2.new(0.5,0.5)
+LoginFrame.Position=UDim2.fromScale(0.5,0.5)
+LoginFrame.Size=UDim2.fromOffset(310,190)
+LoginFrame.BackgroundColor3=Color3.fromRGB(22,18,30)
+LoginFrame.BorderSizePixel=0
+LoginFrame.Parent=LoginGui
+Instance.new("UICorner",LoginFrame).CornerRadius=UDim.new(0,13)
+local LoginTitle=Instance.new("TextLabel")
+LoginTitle.BackgroundTransparency=1
+LoginTitle.Position=UDim2.fromOffset(14,12)
+LoginTitle.Size=UDim2.new(1,-28,0,28)
+LoginTitle.Font=Enum.Font.GothamBold
+LoginTitle.Text="CLOUD X  •  ACESSO"
+LoginTitle.TextColor3=Color3.fromRGB(190,115,255)
+LoginTitle.TextSize=16
+LoginTitle.Parent=LoginFrame
+local LoginBox=Instance.new("TextBox")
+LoginBox.Position=UDim2.fromOffset(16,57)
+LoginBox.Size=UDim2.new(1,-32,0,40)
+LoginBox.BackgroundColor3=Color3.fromRGB(39,32,51)
+LoginBox.BorderSizePixel=0
+LoginBox.PlaceholderText="Digite sua Key..."
+LoginBox.Text=""
+LoginBox.ClearTextOnFocus=false
+LoginBox.Font=Enum.Font.Gotham
+LoginBox.TextSize=13
+LoginBox.TextColor3=Color3.new(1,1,1)
+LoginBox.PlaceholderColor3=Color3.fromRGB(150,140,165)
+LoginBox.Parent=LoginFrame
+Instance.new("UICorner",LoginBox).CornerRadius=UDim.new(0,8)
+local LoginButton=Instance.new("TextButton")
+LoginButton.Position=UDim2.fromOffset(16,108)
+LoginButton.Size=UDim2.new(1,-32,0,36)
+LoginButton.BackgroundColor3=Color3.fromRGB(145,65,225)
+LoginButton.BorderSizePixel=0
+LoginButton.Text="ENTRAR"
+LoginButton.Font=Enum.Font.GothamBold
+LoginButton.TextSize=12
+LoginButton.TextColor3=Color3.new(1,1,1)
+LoginButton.Parent=LoginFrame
+Instance.new("UICorner",LoginButton).CornerRadius=UDim.new(0,8)
+local LoginStatus=Instance.new("TextLabel")
+LoginStatus.BackgroundTransparency=1
+LoginStatus.Position=UDim2.fromOffset(12,151)
+LoginStatus.Size=UDim2.new(1,-24,0,25)
+LoginStatus.Font=Enum.Font.Gotham
+LoginStatus.Text="Insira sua Key para continuar"
+LoginStatus.TextColor3=Color3.fromRGB(165,155,180)
+LoginStatus.TextSize=10
+LoginStatus.Parent=LoginFrame
+local CloudXAuthenticated=false
+LoginButton.Activated:Connect(function()
+    local ok,message=CloudXCheckKey(LoginBox.Text)
+    LoginStatus.Text=message
+    LoginStatus.TextColor3=ok and Color3.fromRGB(80,220,145) or Color3.fromRGB(255,90,110)
+    if ok then CloudXAuthenticated=true end
+end)
+LoginBox.FocusLost:Connect(function(enter)
+    if enter then LoginButton:Activate() end
+end)
+repeat task.wait() until CloudXAuthenticated
+LoginGui:Destroy()
+
+
 local Settings={
 ESP=false,Boxes=false,Lines=false,Names=false,Chams=false,
 HealthESP=false,SkeletonESP=false,ChinHat=false,ChinHatRGB=true,ChinHatColor="Roxo",ChinHatSize=1,ChinHatHeight=2.5,ChinHatTransparency=0,ChinHatThickness=1.5,HealthPos="Cima",
@@ -350,6 +463,72 @@ Stroke(b,"AccentDark",1,0.5)
 b.Activated:Connect(function()if cb then cb()end end)
 return b
 end
+
+-- ABA ADMINISTRADOR: GERENCIAMENTO LOCAL DE KEYS FREE
+if CloudXIsAdmin then
+    CreateNav("Administrador","♛",6)
+    local AdminPage=CreatePage("Administrador")
+    AddSection(AdminPage,"GERAR KEY FREE",1)
+    local AdminDurationIndex=1
+    local AdminDurationButton=AddButton(AdminPage,"Duração: "..CloudXKeyOptions[AdminDurationIndex].Name.."  ▾",function()
+        AdminDurationIndex=AdminDurationIndex%#CloudXKeyOptions+1
+        AdminDurationButton.Text="Duração: "..CloudXKeyOptions[AdminDurationIndex].Name.."  ▾"
+    end,2)
+    local AdminGeneratedBox=New("TextBox",{
+        Size=U2(1,0,0,38),BackgroundColor3=Colors.Card,BorderSizePixel=0,
+        Text="",PlaceholderText="A Key gerada aparecerá aqui",
+        PlaceholderColor3=Colors.Muted,TextColor3=Colors.Text,TextSize=11,
+        Font=G,ClearTextOnFocus=false,LayoutOrder=3
+    },AdminPage)
+    Corner(AdminGeneratedBox,8)
+    local AdminListLabel=Txt(AdminPage,{
+        Size=U2(1,0,0,0),AutomaticSize=AY,Text="Nenhuma Key criada.",
+        TextSize=10,Font=G,TextXAlignment=LEFT,TextYAlignment=TOP,
+        TextWrapped=true,LayoutOrder=5
+    },"Muted")
+    local function AdminRefreshKeys()
+        local lines={}
+        for key,data in pairs(CloudXKeys) do
+            local remaining=math.max(0,(tonumber(data.Expires) or 0)-os.time())
+            local status=remaining<=0 and "EXPIRADA" or (data.Bound and "VINCULADA NESTE APARELHO" or "DISPONÍVEL")
+            table.insert(lines,key.."  •  "..status)
+        end
+        table.sort(lines)
+        AdminListLabel.Text=#lines>0 and table.concat(lines,"\n") or "Nenhuma Key criada."
+    end
+    AddButton(AdminPage,"＋  GERAR KEY FREE",function()
+        local key="CX-"..HttpService:GenerateGUID(false):gsub("%-",""):sub(1,12):upper()
+        CloudXKeys[key]={Expires=os.time()+CloudXKeyOptions[AdminDurationIndex].Seconds,Bound=false,Duration=CloudXKeyOptions[AdminDurationIndex].Name}
+        CloudXSaveKeys()
+        AdminGeneratedBox.Text=key
+        AdminRefreshKeys()
+        Notify("Key criada: "..CloudXKeyOptions[AdminDurationIndex].Name)
+    end,4)
+    AddSection(AdminPage,"REVOGAR KEY",6)
+    local AdminRevokeBox=New("TextBox",{
+        Size=U2(1,0,0,38),BackgroundColor3=Colors.Card,BorderSizePixel=0,
+        Text="",PlaceholderText="Cole a Key que deseja revogar",
+        PlaceholderColor3=Colors.Muted,TextColor3=Colors.Text,TextSize=11,
+        Font=G,ClearTextOnFocus=false,LayoutOrder=7
+    },AdminPage)
+    Corner(AdminRevokeBox,8)
+    AddButton(AdminPage,"✕  REVOGAR KEY",function()
+        local key=AdminRevokeBox.Text:gsub("^%s+",""):gsub("%s+$","")
+        if CloudXKeys[key] then
+            CloudXKeys[key]=nil
+            CloudXSaveKeys()
+            AdminRevokeBox.Text=""
+            AdminRefreshKeys()
+            Notify("Key revogada")
+        else
+            Notify("Key não encontrada neste aparelho")
+        end
+    end,8)
+    AddSection(AdminPage,"KEYS REGISTRADAS NESTE APARELHO",9)
+    AddButton(AdminPage,"↻  ATUALIZAR LISTA",AdminRefreshKeys,10)
+    AdminRefreshKeys()
+end
+
 local function Toggles(par,tbl,list)
 for i,d in ipairs(list)do AddToggle(par,d[1],tbl,d[2],i)end
 end
