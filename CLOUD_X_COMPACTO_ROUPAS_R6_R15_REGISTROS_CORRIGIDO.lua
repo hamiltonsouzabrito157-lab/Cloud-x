@@ -1805,7 +1805,7 @@ AddButton(ViralEmoteButtons,"⏹  Parar emote",StopCloudEmote,9)
 
 
 -- Função imediata: cria um escopo de compilação separado para roupas/visuais.
-(function()
+;(function()
 -- ROUPAS E VISUAIS (compatível com rigs R6 e R15)
 local CloudOutfitFolderName="CLOUD_X_LocalOutfit"
 local CloudOriginalBodyColors=nil
