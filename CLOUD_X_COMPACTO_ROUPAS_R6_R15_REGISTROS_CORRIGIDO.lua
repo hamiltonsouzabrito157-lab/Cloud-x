@@ -65,58 +65,127 @@ print("[CLOUD X DEBUG] 3 - LoginGui criado:", LoginGui:GetFullName())
 local LoginFrame=Instance.new("Frame")
 LoginFrame.AnchorPoint=Vector2.new(0.5,0.5)
 LoginFrame.Position=UDim2.fromScale(0.5,0.5)
-LoginFrame.Size=UDim2.fromOffset(310,190)
+LoginFrame.Size=UDim2.fromOffset(330,250)
 LoginFrame.BackgroundColor3=Color3.fromRGB(22,18,30)
 LoginFrame.BorderSizePixel=0
 LoginFrame.Parent=LoginGui
-Instance.new("UICorner",LoginFrame).CornerRadius=UDim.new(0,13)
+Instance.new("UICorner",LoginFrame).CornerRadius=UDim.new(0,14)
+local LoginStroke=Instance.new("UIStroke")
+LoginStroke.Color=Color3.fromRGB(125,65,190)
+LoginStroke.Transparency=0.35
+LoginStroke.Thickness=1.2
+LoginStroke.Parent=LoginFrame
+
 local LoginTitle=Instance.new("TextLabel")
 LoginTitle.BackgroundTransparency=1
-LoginTitle.Position=UDim2.fromOffset(14,12)
+LoginTitle.Position=UDim2.fromOffset(14,10)
 LoginTitle.Size=UDim2.new(1,-28,0,28)
 LoginTitle.Font=Enum.Font.GothamBold
-LoginTitle.Text="CLOUD X  •  ACESSO"
+LoginTitle.Text="CLOUD X  •  CENTRAL DE ACESSO"
 LoginTitle.TextColor3=Color3.fromRGB(190,115,255)
-LoginTitle.TextSize=16
+LoginTitle.TextSize=15
 LoginTitle.Parent=LoginFrame
+
+local LoginSubtitle=Instance.new("TextLabel")
+LoginSubtitle.BackgroundTransparency=1
+LoginSubtitle.Position=UDim2.fromOffset(14,35)
+LoginSubtitle.Size=UDim2.new(1,-28,0,18)
+LoginSubtitle.Font=Enum.Font.Gotham
+LoginSubtitle.Text="Selecione o tipo de acesso para continuar"
+LoginSubtitle.TextColor3=Color3.fromRGB(155,145,170)
+LoginSubtitle.TextSize=10
+LoginSubtitle.Parent=LoginFrame
+
+local CloudXAccessMode=nil
+local function MakeAccessButton(name,text,x)
+    local b=Instance.new("TextButton")
+    b.Name=name
+    b.Position=UDim2.fromOffset(x,62)
+    b.Size=UDim2.fromOffset(145,34)
+    b.BackgroundColor3=Color3.fromRGB(39,32,51)
+    b.BorderSizePixel=0
+    b.AutoButtonColor=false
+    b.Font=Enum.Font.GothamBold
+    b.Text=text
+    b.TextColor3=Color3.fromRGB(185,175,200)
+    b.TextSize=11
+    b.Parent=LoginFrame
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    return b
+end
+local AdminModeButton=MakeAccessButton("AdminMode","♛  ADMINISTRADOR",14)
+local FreeModeButton=MakeAccessButton("FreeMode","★  KEY FREE",171)
+local function SelectAccessMode(mode)
+    CloudXAccessMode=mode
+    local adminSelected=mode=="Admin"
+    AdminModeButton.BackgroundColor3=adminSelected and Color3.fromRGB(105,48,160) or Color3.fromRGB(39,32,51)
+    AdminModeButton.TextColor3=adminSelected and Color3.new(1,1,1) or Color3.fromRGB(185,175,200)
+    FreeModeButton.BackgroundColor3=(not adminSelected) and Color3.fromRGB(105,48,160) or Color3.fromRGB(39,32,51)
+    FreeModeButton.TextColor3=(not adminSelected) and Color3.new(1,1,1) or Color3.fromRGB(185,175,200)
+    LoginBox.PlaceholderText=adminSelected and "Digite a Key do administrador..." or "Digite sua Key Free..."
+    LoginStatus.Text=adminSelected and "Acesso administrativo selecionado" or "Acesso gratuito selecionado"
+    LoginStatus.TextColor3=Color3.fromRGB(165,155,180)
+end
+AdminModeButton.Activated:Connect(function() SelectAccessMode("Admin") end)
+FreeModeButton.Activated:Connect(function() SelectAccessMode("Free") end)
+
 local LoginBox=Instance.new("TextBox")
-LoginBox.Position=UDim2.fromOffset(16,57)
-LoginBox.Size=UDim2.new(1,-32,0,40)
+LoginBox.Position=UDim2.fromOffset(14,106)
+LoginBox.Size=UDim2.new(1,-28,0,38)
 LoginBox.BackgroundColor3=Color3.fromRGB(39,32,51)
 LoginBox.BorderSizePixel=0
-LoginBox.PlaceholderText="Digite sua Key..."
+LoginBox.PlaceholderText="Escolha Administrador ou Key Free"
 LoginBox.Text=""
 LoginBox.ClearTextOnFocus=false
 LoginBox.Font=Enum.Font.Gotham
-LoginBox.TextSize=13
+LoginBox.TextSize=12
 LoginBox.TextColor3=Color3.new(1,1,1)
 LoginBox.PlaceholderColor3=Color3.fromRGB(150,140,165)
 LoginBox.Parent=LoginFrame
 Instance.new("UICorner",LoginBox).CornerRadius=UDim.new(0,8)
+
 local LoginButton=Instance.new("TextButton")
-LoginButton.Position=UDim2.fromOffset(16,108)
-LoginButton.Size=UDim2.new(1,-32,0,36)
+LoginButton.Position=UDim2.fromOffset(14,153)
+LoginButton.Size=UDim2.new(1,-28,0,36)
 LoginButton.BackgroundColor3=Color3.fromRGB(145,65,225)
 LoginButton.BorderSizePixel=0
-LoginButton.Text="ENTRAR"
+LoginButton.Text="ENTRAR NO CLOUD X"
 LoginButton.Font=Enum.Font.GothamBold
 LoginButton.TextSize=12
 LoginButton.TextColor3=Color3.new(1,1,1)
 LoginButton.Parent=LoginFrame
 Instance.new("UICorner",LoginButton).CornerRadius=UDim.new(0,8)
+
 local LoginStatus=Instance.new("TextLabel")
 LoginStatus.BackgroundTransparency=1
-LoginStatus.Position=UDim2.fromOffset(12,151)
+LoginStatus.Position=UDim2.fromOffset(12,198)
 LoginStatus.Size=UDim2.new(1,-24,0,25)
 LoginStatus.Font=Enum.Font.Gotham
-LoginStatus.Text="Insira sua Key para continuar"
+LoginStatus.Text="Escolha o tipo de acesso acima"
 LoginStatus.TextColor3=Color3.fromRGB(165,155,180)
 LoginStatus.TextSize=10
 LoginStatus.Parent=LoginFrame
+
 local CloudXAuthenticated=false
 print("[CLOUD X DEBUG] 4 - tela de login montada")
 LoginButton.Activated:Connect(function()
-    local ok,message=CloudXCheckKey(LoginBox.Text)
+    if not CloudXAccessMode then
+        LoginStatus.Text="Selecione Administrador ou Key Free"
+        LoginStatus.TextColor3=Color3.fromRGB(255,190,90)
+        return
+    end
+    local typed=tostring(LoginBox.Text or ""):gsub("^%s+",""):gsub("%s+$","")
+    if CloudXAccessMode=="Admin" and typed~=CloudXAdminKey then
+        LoginStatus.Text="Key de administrador inválida"
+        LoginStatus.TextColor3=Color3.fromRGB(255,90,110)
+        return
+    end
+    if CloudXAccessMode=="Free" and typed==CloudXAdminKey then
+        LoginStatus.Text="Escolha ADMINISTRADOR para essa Key"
+        LoginStatus.TextColor3=Color3.fromRGB(255,190,90)
+        return
+    end
+    local ok,message=CloudXCheckKey(typed)
     LoginStatus.Text=message
     LoginStatus.TextColor3=ok and Color3.fromRGB(80,220,145) or Color3.fromRGB(255,90,110)
     if ok then CloudXAuthenticated=true end
