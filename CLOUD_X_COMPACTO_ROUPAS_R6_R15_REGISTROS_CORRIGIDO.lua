@@ -1722,86 +1722,428 @@ local SpectateButtons=AddGrid(PlayerPage,2,40,5)
 AddButton(SpectateButtons,"▶  Espectar",StartSpectate,1)
 AddButton(SpectateButtons,"■  Parar",StopSpectate,2)
 
--- EMOTES DO PERSONAGEM
-AddSection(PlayerPage,"Emotes do personagem",6)
-local EmoteButtons=AddGrid(PlayerPage,2,38,7)
-local CurrentCloudEmoteTrack=nil
-local CurrentCloudEmoteAnimation=nil
-local function StopCloudEmote()
-if CurrentCloudEmoteTrack then
-pcall(function()CurrentCloudEmoteTrack:Stop(0.2)end)
-CurrentCloudEmoteTrack=nil
-end
-if CurrentCloudEmoteAnimation then
-pcall(function()CurrentCloudEmoteAnimation:Destroy()end)
-CurrentCloudEmoteAnimation=nil
-end
-end
-local function PlayCloudEmote(emoteName)
-StopCloudEmote()
-local char=LocalPlayer.Character
-local hum=char and char:FindFirstChildOfClass("Humanoid")
-if not hum or hum.Health<=0 then
-Notify("Personagem indisponível")
-return
-end
-local ok,result=pcall(function()
-return hum:PlayEmote(emoteName)
-end)
-if not ok or result==false then
-Notify("Emote não equipado ou indisponível no avatar")
-end
-end
-local function PlayCloudAssetEmote(assetId,emoteLabel)
-StopCloudEmote()
-local char=LocalPlayer.Character
-local hum=char and char:FindFirstChildOfClass("Humanoid")
-local animator=hum and hum:FindFirstChildOfClass("Animator")
-if not hum or hum.Health<=0 or not animator then
-Notify("Personagem/Animator indisponível")
-return
-end
-local animation=Instance.new("Animation")
-animation.AnimationId="rbxassetid://"..tostring(assetId)
-local ok,track=pcall(function()
-return animator:LoadAnimation(animation)
-end)
-if not ok or not track then
-animation:Destroy()
-Notify("Não foi possível carregar este emote (permissão ou rig)")
-return
-end
-CurrentCloudEmoteAnimation=animation
-CurrentCloudEmoteTrack=track
-track.Looped=true
-track.Priority=Enum.AnimationPriority.Action
-local played,err=pcall(function()track:Play(0.2,1,1)end)
-if not played then
-StopCloudEmote()
-Notify("Falha ao iniciar emote: "..tostring(err))
-else
-Notify("Emote: "..emoteLabel)
-end
-end
-AddButton(EmoteButtons,"💃  Dançar 1",function()PlayCloudEmote("dance")end,1)
-AddButton(EmoteButtons,"🕺  Dançar 2",function()PlayCloudEmote("dance2")end,2)
-AddButton(EmoteButtons,"🎶  Dançar 3",function()PlayCloudEmote("dance3")end,3)
-AddButton(EmoteButtons,"👋  Acenar",function()PlayCloudEmote("wave")end,4)
-AddButton(EmoteButtons,"👏  Aplaudir",function()PlayCloudEmote("cheer")end,5)
-AddButton(EmoteButtons,"😂  Rir",function()PlayCloudEmote("laugh")end,6)
-AddButton(EmoteButtons,"👉  Apontar",function()PlayCloudEmote("point")end,7)
+-- SISTEMA GAZE EMOTES INTEGRADO AO CLOUD X / ABA JOGADOR
+-- Port dos recursos principais: catálogo, busca, salvos/favoritos, IDs personalizados,
+-- reprodução, parada, velocidade, loop, prioridade e parar ao mover.
+AddSection(PlayerPage,"GAZE EMOTES",6)
 
-AddSection(PlayerPage,"Danças virais",8)
-local ViralEmoteButtons=AddGrid(PlayerPage,2,38,9)
-AddButton(ViralEmoteButtons,"🔥  Passinho Jamal",function()PlayCloudAssetEmote(137057022541237,"Passinho do Jamal")end,1)
-AddButton(ViralEmoteButtons,"🇧🇷  Jamal Groove",function()PlayCloudAssetEmote(120102472825596,"Jamal Brazil Groove")end,2)
-AddButton(ViralEmoteButtons,"⭐  Popular",function()PlayCloudAssetEmote(71302743123422,"Popular")end,3)
-AddButton(ViralEmoteButtons,"🎲  Random Moves",function()PlayCloudAssetEmote(107591912237291,"Random Moves")end,4)
-AddButton(ViralEmoteButtons,"🦘  Kangaroo Dance",function()PlayCloudAssetEmote(82187133586641,"Kangaroo Dance")end,5)
-AddButton(ViralEmoteButtons,"😮  Uh-Oh",function()PlayCloudAssetEmote(123709994654098,"Uh-Oh")end,6)
-AddButton(ViralEmoteButtons,"🌴  Summer Flow",function()PlayCloudAssetEmote(94992117850165,"Summer Flow")end,7)
-AddButton(ViralEmoteButtons,"🌙  Moonwalk",function()PlayCloudAssetEmote(111378664166805,"Moonwalk")end,8)
-AddButton(ViralEmoteButtons,"⏹  Parar emote",StopCloudEmote,9)
+local GazeAvatarEditor=game:GetService("AvatarEditorService")
+local GazeEmoteFile="CloudX_GazeEmotes.json"
+local GazeConfigFile="CloudX_GazeSettings.json"
+local GazeSaved={}
+local GazeConfig={
+    ["Stop Emote When Moving"]=true,
+    ["Fade In"]=0.12,
+    ["Fade Out"]=0.12,
+    ["Weight"]=1,
+    ["Speed"]=1,
+    ["Time Position"]=0,
+    ["Looped"]=true,
+    ["Stop Other Animations On Play"]=true,
+    ["High Priority"]=true
+}
+local function GazeLoadJson(fileName,defaultValue)
+    local ok,data=pcall(function()
+        if isfile and readfile and isfile(fileName) then
+            return HttpService:JSONDecode(readfile(fileName))
+        end
+        return defaultValue
+    end)
+    if ok and type(data)=="table" then return data end
+    return defaultValue
+end
+local function GazeSaveJson(fileName,data)
+    pcall(function()
+        if writefile then writefile(fileName,HttpService:JSONEncode(data)) end
+    end)
+end
+GazeSaved=GazeLoadJson(GazeEmoteFile,{})
+GazeConfig=GazeLoadJson(GazeConfigFile,GazeConfig)
+for k,v in pairs({
+    ["Stop Emote When Moving"]=true,["Fade In"]=0.12,["Fade Out"]=0.12,
+    ["Weight"]=1,["Speed"]=1,["Time Position"]=0,["Looped"]=true,
+    ["Stop Other Animations On Play"]=true,["High Priority"]=true
+}) do if GazeConfig[k]==nil then GazeConfig[k]=v end end
+
+local GazeCurrentTrack=nil
+local GazeCurrentAnimation=nil
+local GazeCharacter=LocalPlayer.Character
+local GazeHumanoid=GazeCharacter and GazeCharacter:FindFirstChildOfClass("Humanoid")
+local GazeAnimator=GazeHumanoid and (GazeHumanoid:FindFirstChildOfClass("Animator") or GazeHumanoid:WaitForChild("Animator",3))
+local GazeLastPosition=nil
+local GazeCurrentTab="Catálogo"
+local GazeCatalogPages=nil
+local GazeCatalogBusy=false
+local GazeCatalogItems={}
+local GazeCatalogResults=nil
+local GazeSavedResults=nil
+local GazeStatus=nil
+local GazeSearchBox=nil
+local GazeIdBox=nil
+local GazeNameBox=nil
+local GazeSpeedBox=nil
+local GazeLoopButton=nil
+local GazeMoveButton=nil
+local GazeOtherButton=nil
+local GazePriorityButton=nil
+
+local function GazeNotify(message)
+    if Notify then Notify(message) end
+    if GazeStatus and GazeStatus.Parent then GazeStatus.Text=message end
+end
+local function GazeStop()
+    if GazeCurrentTrack then
+        pcall(function() GazeCurrentTrack:Stop(tonumber(GazeConfig["Fade Out"]) or 0.12) end)
+        pcall(function() GazeCurrentTrack:Destroy() end)
+        GazeCurrentTrack=nil
+    end
+    if GazeCurrentAnimation then
+        pcall(function() GazeCurrentAnimation:Destroy() end)
+        GazeCurrentAnimation=nil
+    end
+end
+local function GazeResolveAnimationId(assetId)
+    local id=tonumber(assetId)
+    if not id then return nil end
+    local resolved=nil
+    pcall(function()
+        local description=Instance.new("HumanoidDescription")
+        description.WalkAnimation=id
+        description.RunAnimation=id
+        description.JumpAnimation=id
+        description.FallAnimation=id
+        description.ClimbAnimation=id
+        description.SwimAnimation=id
+        local rig=GazeHumanoid and GazeHumanoid.RigType or Enum.HumanoidRigType.R15
+        local model=Players:CreateHumanoidModelFromDescription(description,rig)
+        local animate=model:FindFirstChild("Animate")
+        if animate then
+            for _,obj in ipairs(animate:GetDescendants()) do
+                if obj:IsA("Animation") and obj.AnimationId~="" then
+                    local found=tonumber(obj.AnimationId:match("%d+"))
+                    if found then resolved=found break end
+                end
+            end
+        end
+        model:Destroy()
+        description:Destroy()
+    end)
+    return resolved or id
+end
+local function GazeRefreshCharacter(character)
+    GazeCharacter=character
+    GazeHumanoid=character and character:WaitForChild("Humanoid",8)
+    GazeAnimator=GazeHumanoid and (GazeHumanoid:FindFirstChildOfClass("Animator") or GazeHumanoid:WaitForChild("Animator",5))
+    local root=character and character:FindFirstChild("HumanoidRootPart")
+    GazeLastPosition=root and root.Position or nil
+end
+LocalPlayer.CharacterAdded:Connect(function(character)
+    GazeStop()
+    GazeRefreshCharacter(character)
+end)
+local function GazePlay(assetId,label)
+    GazeStop()
+    if not GazeHumanoid or not GazeAnimator or GazeHumanoid.Health<=0 then
+        GazeNotify("Personagem/Animator indisponível")
+        return
+    end
+    local resolved=GazeResolveAnimationId(assetId)
+    if not resolved then GazeNotify("ID de animação inválido") return end
+    local animation=Instance.new("Animation")
+    animation.AnimationId="rbxassetid://"..tostring(resolved)
+    local ok,track=pcall(function() return GazeAnimator:LoadAnimation(animation) end)
+    if not ok or not track then
+        animation:Destroy()
+        GazeNotify("Não foi possível carregar: permissão, ID ou rig incompatível")
+        return
+    end
+    local priority=GazeConfig["High Priority"] and Enum.AnimationPriority.Action4 or Enum.AnimationPriority.Action
+    if GazeConfig["Stop Other Animations On Play"] then
+        for _,playing in ipairs(GazeAnimator:GetPlayingAnimationTracks()) do
+            if playing~=track then pcall(function() playing:Stop(GazeConfig["Fade Out"]) end) end
+        end
+    end
+    track.Priority=priority
+    track.Looped=GazeConfig["Looped"]==true
+    GazeCurrentAnimation=animation
+    GazeCurrentTrack=track
+    local played,err=pcall(function()
+        track:Play(tonumber(GazeConfig["Fade In"]) or 0.12,tonumber(GazeConfig["Weight"]) or 1,tonumber(GazeConfig["Speed"]) or 1)
+        local pos=tonumber(GazeConfig["Time Position"]) or 0
+        if pos>0 and track.Length>0 then track.TimePosition=math.clamp(pos,0,1)*track.Length end
+    end)
+    if not played then GazeStop() GazeNotify("Falha ao iniciar: "..tostring(err)) return end
+    GazeNotify("Reproduzindo: "..tostring(label or assetId))
+end
+RunService.RenderStepped:Connect(function()
+    if GazeCurrentTrack and GazeCurrentTrack.IsPlaying then
+        GazeCurrentTrack.Looped=GazeConfig["Looped"]==true
+        if GazeConfig["Stop Emote When Moving"] and GazeCharacter then
+            local root=GazeCharacter:FindFirstChild("HumanoidRootPart")
+            if root then
+                if GazeLastPosition and (root.Position-GazeLastPosition).Magnitude>0.12 then
+                    GazeStop()
+                    GazeNotify("Emote parado ao se mover")
+                end
+                GazeLastPosition=root.Position
+            end
+        end
+    else
+        local root=GazeCharacter and GazeCharacter:FindFirstChild("HumanoidRootPart")
+        if root then GazeLastPosition=root.Position end
+    end
+end)
+
+local function GazeFindSaved(id)
+    for index,item in ipairs(GazeSaved) do
+        if tostring(item.Id or item.AssetId)==tostring(id) then return index end
+    end
+    return nil
+end
+local function GazeSaveItem(item)
+    local id=item.AssetId or item.Id
+    if not id then return end
+    local index=GazeFindSaved(id)
+    if index then
+        table.remove(GazeSaved,index)
+        GazeSaveJson(GazeEmoteFile,GazeSaved)
+        GazeNotify("Removido dos salvos")
+        return
+    end
+    table.insert(GazeSaved,{
+        Id=tonumber(item.Id or id),AssetId=tonumber(id),
+        Name=tostring(item.Name or ("Emote "..tostring(id))),
+        Price=tonumber(item.Price) or 0,Favorite=false,Idx=#GazeSaved+1
+    })
+    GazeSaveJson(GazeEmoteFile,GazeSaved)
+    GazeNotify("Emote salvo!")
+end
+local function GazeMakeSearchParams(keyword)
+    local params=CatalogSearchParams.new()
+    params.SearchKeyword=keyword or ""
+    params.CategoryFilter=Enum.CatalogCategoryFilter.None
+    params.SalesTypeFilter=Enum.SalesTypeFilter.All
+    params.AssetTypes={Enum.AvatarAssetType.EmoteAnimation}
+    params.IncludeOffSale=true
+    params.Limit=30
+    return params
+end
+local function GazeClearResults(container)
+    for _,child in ipairs(container:GetChildren()) do
+        if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
+    end
+end
+local function GazeAddResultCard(container,item,index)
+    local card=New("Frame",{
+        Size=U2(1,-6,0,66),BackgroundColor3=Colors.Card,BorderSizePixel=0,
+        LayoutOrder=index or 1
+    },container)
+    Corner(card,8)
+    Stroke(card,"AccentDark",1,0.55)
+    local thumb=New("ImageLabel",{
+        Position=UO(6,6),Size=UO(52,52),BackgroundColor3=Colors.Side,
+        BorderSizePixel=0,ScaleType=Enum.ScaleType.Fit,
+        Image="rbxthumb://type=Asset&id="..tostring(item.AssetId or item.Id).."&w=150&h=150"
+    },card)
+    Corner(thumb,6)
+    local title=Txt(card,{
+        Position=UO(65,5),Size=U2(1,-72,0,25),Text=tostring(item.Name or "Emote"),
+        TextSize=11,Font=GB,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd
+    },"Text")
+    local idLabel=Txt(card,{
+        Position=UO(65,29),Size=U2(1,-72,0,15),
+        Text="ID: "..tostring(item.AssetId or item.Id).."  •  "..(tonumber(item.Price)==0 and "Grátis" or tostring(item.Price)),
+        TextSize=9,Font=G,TextXAlignment=LEFT
+    },"Muted")
+    local play=New("TextButton",{
+        AnchorPoint=V2(1,0),Position=U2(1,-6,0,5),Size=UO(54,25),
+        Text="▶ Play",TextSize=10,Font=GB,TextColor3=WHITE,
+        BackgroundColor3=Colors.Accent,BorderSizePixel=0,AutoButtonColor=true
+    },card)
+    Corner(play,6)
+    play.Activated:Connect(function() GazePlay(item.AssetId or item.Id,item.Name) end)
+    local save=New("TextButton",{
+        AnchorPoint=V2(1,0),Position=U2(1,-6,0,34),Size=UO(54,25),
+        Text=GazeFindSaved(item.AssetId or item.Id) and "★ Salvo" or "☆ Salvar",
+        TextSize=9,Font=GB,TextColor3=WHITE,BackgroundColor3=Colors.Side,
+        BorderSizePixel=0,AutoButtonColor=true
+    },card)
+    Corner(save,6)
+    save.Activated:Connect(function()
+        GazeSaveItem(item)
+        save.Text=GazeFindSaved(item.AssetId or item.Id) and "★ Salvo" or "☆ Salvar"
+    end)
+end
+local function GazeRenderSaved()
+    if not GazeSavedResults then return end
+    GazeClearResults(GazeSavedResults)
+    for index,item in ipairs(GazeSaved) do GazeAddResultCard(GazeSavedResults,item,index) end
+    if #GazeSaved==0 then
+        Txt(GazeSavedResults,{Size=U2(1,-8,0,32),Text="Nenhum emote salvo ainda.",TextSize=11,Font=G,TextXAlignment=LEFT},"Muted")
+    end
+end
+local function GazeRenderCatalog()
+    if not GazeCatalogResults then return end
+    GazeClearResults(GazeCatalogResults)
+    for index,item in ipairs(GazeCatalogItems) do GazeAddResultCard(GazeCatalogResults,item,index) end
+    if #GazeCatalogItems==0 then
+        Txt(GazeCatalogResults,{Size=U2(1,-8,0,32),Text="Pesquise emotes para ver os resultados.",TextSize=11,Font=G,TextXAlignment=LEFT},"Muted")
+    end
+end
+local function GazeSearchCatalog(nextPage)
+    if GazeCatalogBusy then return end
+    GazeCatalogBusy=true
+    GazeNotify("Buscando emotes no catálogo...")
+    task.spawn(function()
+        local ok,result=pcall(function()
+            if nextPage and GazeCatalogPages then
+                GazeCatalogPages:AdvanceToNextPageAsync()
+                return GazeCatalogPages
+            end
+            return GazeAvatarEditor:SearchCatalog(GazeMakeSearchParams(GazeSearchBox and GazeSearchBox.Text or ""))
+        end)
+        if ok and result then
+            GazeCatalogPages=result
+            if not nextPage then GazeCatalogItems={} end
+            local pageOk,page=pcall(function() return result:GetCurrentPage() end)
+            if pageOk and type(page)=="table" then
+                for _,item in ipairs(page) do
+                    table.insert(GazeCatalogItems,{
+                        Id=item.Id,AssetId=item.Id,Name=item.Name or "Emote",
+                        Price=item.Price or 0
+                    })
+                end
+                GazeRenderCatalog()
+                GazeNotify(#GazeCatalogItems.." emote(s) carregado(s)")
+            else
+                GazeNotify("Não foi possível ler os resultados")
+            end
+        else
+            GazeNotify("Catálogo indisponível neste jogo/cliente")
+        end
+        GazeCatalogBusy=false
+    end)
+end
+
+local GazeTabs=AddGrid(PlayerPage,3,34,7)
+local function GazeTabButton(label,order)
+    local button=AddButton(GazeTabs,label,function()
+        GazeCurrentTab=label
+        if label=="Salvos" then GazeRenderSaved() end
+        if label=="Catálogo" then GazeRenderCatalog() end
+        if GazeStatus then GazeStatus.Text="Seção: "..label end
+    end,order)
+    return button
+end
+GazeTabButton("Catálogo",1)
+GazeTabButton("Salvos",2)
+GazeTabButton("Config.",3)
+
+local GazeSearchRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=8},PlayerPage)
+GazeSearchBox=New("TextBox",{
+    Position=UO(0,0),Size=U2(1,-88,1,0),BackgroundColor3=Colors.Card,
+    BorderSizePixel=0,Text="",PlaceholderText="Buscar emotes...",
+    PlaceholderColor3=Colors.Muted,TextColor3=Colors.Text,TextSize=11,
+    Font=G,ClearTextOnFocus=false
+},GazeSearchRow)
+Corner(GazeSearchBox,7)
+local GazeSearchButton=New("TextButton",{
+    AnchorPoint=V2(1,0),Position=U2(1,0,0,0),Size=UO(80,38),
+    Text="BUSCAR",TextSize=10,Font=GB,TextColor3=WHITE,
+    BackgroundColor3=Colors.Accent,BorderSizePixel=0
+},GazeSearchRow)
+Corner(GazeSearchButton,7)
+GazeSearchButton.Activated:Connect(function() GazeSearchCatalog(false) end)
+GazeSearchBox.FocusLost:Connect(function(enter) if enter then GazeSearchCatalog(false) end end)
+
+GazeStatus=Txt(PlayerPage,{
+    Size=U2(1,0,0,18),Text="Catálogo de emotes • R6/R15",
+    TextSize=10,Font=G,TextXAlignment=LEFT,LayoutOrder=9
+},"Muted")
+local GazeResultsFrame=New("ScrollingFrame",{
+    Size=U2(1,0,0,210),BackgroundColor3=Colors.Side,BorderSizePixel=0,
+    ScrollBarThickness=3,ScrollBarImageColor3=Colors.Accent,
+    CanvasSize=U2(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
+    ScrollingDirection=Enum.ScrollingDirection.Y,LayoutOrder=10
+},PlayerPage)
+Corner(GazeResultsFrame,8)
+New("UIPadding",{PaddingTop=UDim.new(0,5),PaddingBottom=UDim.new(0,5),PaddingLeft=UDim.new(0,5),PaddingRight=UDim.new(0,5)},GazeResultsFrame)
+List(GazeResultsFrame,5)
+GazeCatalogResults=GazeResultsFrame
+GazeSavedResults=GazeResultsFrame
+GazeRenderCatalog()
+
+AddSection(PlayerPage,"Adicionar emote por ID",11)
+local GazeCustomRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=12},PlayerPage)
+GazeIdBox=New("TextBox",{
+    Size=U2(0.48,-4,1,0),BackgroundColor3=Colors.Card,BorderSizePixel=0,
+    Text="",PlaceholderText="ID da animação/emote",PlaceholderColor3=Colors.Muted,
+    TextColor3=Colors.Text,TextSize=10,Font=G,ClearTextOnFocus=false
+},GazeCustomRow)
+Corner(GazeIdBox,7)
+GazeNameBox=New("TextBox",{
+    Position=U2(0.5,4,0,0),Size=U2(0.5,-4,1,0),BackgroundColor3=Colors.Card,
+    BorderSizePixel=0,Text="",PlaceholderText="Nome (opcional)",
+    PlaceholderColor3=Colors.Muted,TextColor3=Colors.Text,TextSize=10,
+    Font=G,ClearTextOnFocus=false
+},GazeCustomRow)
+Corner(GazeNameBox,7)
+AddButton(PlayerPage,"＋  Adicionar aos salvos",function()
+    local id=tonumber(GazeIdBox.Text)
+    if not id or id<=0 then GazeNotify("Digite um ID válido") return end
+    GazeSaveItem({Id=id,AssetId=id,Name=(GazeNameBox.Text~="" and GazeNameBox.Text or ("Emote "..id)),Price=0})
+    GazeRenderSaved()
+end,13)
+AddButton(PlayerPage,"■  Parar emote atual",GazeStop,14)
+
+AddSection(PlayerPage,"Configurações do Gaze",15)
+local function GazeToggle(label,key,order)
+    local button=AddButton(PlayerPage,"",function()
+        GazeConfig[key]=not GazeConfig[key]
+        GazeSaveJson(GazeConfigFile,GazeConfig)
+        button.Text=(GazeConfig[key] and "✓  " or "○  ")..label
+        GazeNotify(label..": "..(GazeConfig[key] and "ON" or "OFF"))
+    end,order)
+    button.Text=(GazeConfig[key] and "✓  " or "○  ")..label
+    return button
+end
+GazeMoveButton=GazeToggle("Parar ao se mover","Stop Emote When Moving",16)
+GazeLoopButton=GazeToggle("Repetir animação (Loop)","Looped",17)
+GazeOtherButton=GazeToggle("Parar outras animações","Stop Other Animations On Play",18)
+GazePriorityButton=GazeToggle("Prioridade alta","High Priority",19)
+local GazeSpeedRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=20},PlayerPage)
+Txt(GazeSpeedRow,{Size=U2(0.42,0,1,0),Text="Velocidade (0.1–5)",TextSize=10,Font=G,TextXAlignment=LEFT},"Text")
+GazeSpeedBox=New("TextBox",{
+    Position=U2(0.45,0,0,0),Size=U2(0.55,0,1,0),BackgroundColor3=Colors.Card,
+    BorderSizePixel=0,Text=tostring(GazeConfig["Speed"] or 1),
+    PlaceholderText="1",TextColor3=Colors.Text,TextSize=11,Font=G,
+    ClearTextOnFocus=false
+},GazeSpeedRow)
+Corner(GazeSpeedBox,7)
+GazeSpeedBox.FocusLost:Connect(function()
+    local value=tonumber(GazeSpeedBox.Text)
+    if not value then value=1 end
+    GazeConfig["Speed"]=math.clamp(value,0.1,5)
+    GazeSpeedBox.Text=tostring(GazeConfig["Speed"])
+    GazeSaveJson(GazeConfigFile,GazeConfig)
+    if GazeCurrentTrack and GazeCurrentTrack.IsPlaying then
+        pcall(function() GazeCurrentTrack:AdjustSpeed(GazeConfig["Speed"]) end)
+    end
+end)
+AddButton(PlayerPage,"↻  Restaurar configurações",function()
+    GazeConfig={
+        ["Stop Emote When Moving"]=true,["Fade In"]=0.12,["Fade Out"]=0.12,
+        ["Weight"]=1,["Speed"]=1,["Time Position"]=0,["Looped"]=true,
+        ["Stop Other Animations On Play"]=true,["High Priority"]=true
+    }
+    GazeSaveJson(GazeConfigFile,GazeConfig)
+    GazeMoveButton.Text="✓  Parar ao se mover"
+    GazeLoopButton.Text="✓  Repetir animação (Loop)"
+    GazeOtherButton.Text="✓  Parar outras animações"
+    GazePriorityButton.Text="✓  Prioridade alta"
+    GazeSpeedBox.Text="1"
+    GazeNotify("Configurações restauradas")
+end,21)
 
 
 -- Função imediata: cria um escopo de compilação separado para roupas/visuais.
