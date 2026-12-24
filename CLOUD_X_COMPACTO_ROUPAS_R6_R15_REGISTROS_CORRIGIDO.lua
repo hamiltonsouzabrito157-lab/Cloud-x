@@ -1875,18 +1875,21 @@ LocalPlayer.CharacterAdded:Connect(function(character)
 end)
 local function GazePlay(assetId,label)
     GazeStop()
-    if not GazeHumanoid or not GazeAnimator or GazeHumanoid.Health<=0 then
-        GazeNotify("Personagem/Animator indisponível")
+    if not GazeHumanoid or GazeHumanoid.Health<=0 then
+        GazeNotify("Personagem indisponível")
         return
     end
+    -- Detecta automaticamente o rig atual: R6 ou R15.
+    local rig=GazeHumanoid.RigType
     local resolved=GazeResolveAnimationId(assetId)
     if not resolved then GazeNotify("ID de animação inválido") return end
     local animation=Instance.new("Animation")
     animation.AnimationId="rbxassetid://"..tostring(resolved)
-    local ok,track=pcall(function() return GazeAnimator:LoadAnimation(animation) end)
+    -- Usa a API do Humanoid, igual ao GazeOld, nos dois tipos de rig.
+    local ok,track=pcall(function() return GazeHumanoid:LoadAnimation(animation) end)
     if not ok or not track then
         animation:Destroy()
-        GazeNotify("Não foi possível carregar: permissão, ID ou rig incompatível")
+        GazeNotify("Falha ao carregar animação para "..(rig==Enum.HumanoidRigType.R6 and "R6" or "R15"))
         return
     end
     local priority=GazeConfig["High Priority"] and Enum.AnimationPriority.Action4 or Enum.AnimationPriority.Action
@@ -1901,28 +1904,34 @@ local function GazePlay(assetId,label)
     GazeCurrentTrack=track
     local played,err=pcall(function()
         track:Play(tonumber(GazeConfig["Fade In"]) or 0.12,tonumber(GazeConfig["Weight"]) or 1,tonumber(GazeConfig["Speed"]) or 1)
-        local pos=tonumber(GazeConfig["Time Position"]) or 0
-        if pos>0 and track.Length>0 then track.TimePosition=math.clamp(pos,0,1)*track.Length end
     end)
     if not played then GazeStop() GazeNotify("Falha ao iniciar: "..tostring(err)) return end
-    GazeNotify("Reproduzindo: "..tostring(label or assetId))
+    -- Length pode demorar a carregar; aplica a posição só depois que o Roblox carregar o asset.
+    task.spawn(function()
+        for _=1,30 do
+            if GazeCurrentTrack~=track or not track.IsPlaying then return end
+            if track.Length>0 then
+                local pos=tonumber(GazeConfig["Time Position"]) or 0
+                if pos>0 then pcall(function() track.TimePosition=math.clamp(pos,0,1)*track.Length end) end
+                return
+            end
+            task.wait(0.1)
+        end
+    end)
+    GazeNotify("Reproduzindo ("..(rig==Enum.HumanoidRigType.R6 and "R6" or "R15").."): "..tostring(label or assetId))
 end
 RunService.RenderStepped:Connect(function()
     if GazeCurrentTrack and GazeCurrentTrack.IsPlaying then
         GazeCurrentTrack.Looped=GazeConfig["Looped"]==true
-        if GazeConfig["Stop Emote When Moving"] and GazeCharacter then
-            local root=GazeCharacter:FindFirstChild("HumanoidRootPart")
-            if root then
-                if GazeLastPosition and (root.Position-GazeLastPosition).Magnitude>0.12 then
-                    GazeStop()
-                    GazeNotify("Emote parado ao se mover")
-                end
-                GazeLastPosition=root.Position
+        if GazeConfig["Stop Emote When Moving"] and GazeHumanoid then
+            local moving=GazeHumanoid.MoveDirection.Magnitude>0.05
+            local state=GazeHumanoid:GetState()
+            local jumping=state==Enum.HumanoidStateType.Jumping or state==Enum.HumanoidStateType.Freefall
+            if moving or jumping then
+                GazeStop()
+                GazeNotify("Emote parado ao se mover")
             end
         end
-    else
-        local root=GazeCharacter and GazeCharacter:FindFirstChild("HumanoidRootPart")
-        if root then GazeLastPosition=root.Position end
     end
 end)
 
