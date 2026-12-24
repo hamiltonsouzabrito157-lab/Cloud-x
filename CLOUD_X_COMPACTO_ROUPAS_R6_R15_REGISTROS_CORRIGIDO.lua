@@ -688,6 +688,75 @@ do
         TextSize=10,Font=G,TextWrapped=true,TextXAlignment=LEFT,LayoutOrder=10
     },"Muted")
     RefreshPlaces()
+end
+
+-- TELEPORTE PARA BANDEIRAS A-H (placas BillboardGui/SurfaceGui no Workspace)
+do
+    local FlagLetters={"A","B","C","D","E","F","G","H"}
+
+    local function FlagPartFromGui(gui)
+        local adornee=gui.Adornee
+        if adornee then
+            if adornee:IsA("BasePart") then return adornee end
+            if adornee:IsA("Attachment") then
+                local p=adornee.Parent
+                if p and p:IsA("BasePart") then return p end
+            end
+            if adornee:IsA("Model") then
+                return adornee.PrimaryPart or adornee:FindFirstChildWhichIsA("BasePart",true)
+            end
+        end
+
+        local parent=gui.Parent
+        if parent and parent:IsA("BasePart") then return parent end
+        if parent and parent:IsA("Attachment") then
+            local p=parent.Parent
+            if p and p:IsA("BasePart") then return p end
+        end
+        if parent and parent:IsA("Model") then
+            return parent.PrimaryPart or parent:FindFirstChildWhichIsA("BasePart",true)
+        end
+        return nil
+    end
+
+    local function FindFlag(letter)
+        for _,obj in ipairs(workspace:GetDescendants()) do
+            if obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") then
+                for _,child in ipairs(obj:GetDescendants()) do
+                    if child:IsA("TextLabel") or child:IsA("TextButton") then
+                        local shown=string.upper((child.Text or ""):gsub("%s+",""))
+                        if shown==letter then
+                            local part=FlagPartFromGui(obj)
+                            if part then return part end
+                        end
+                    end
+                end
+            end
+        end
+        return nil
+    end
+
+    AddSection(MovementPage,"TELEPORTE PARA BANDEIRAS",11)
+    Txt(MovementPage,{
+        Size=U2(1,0,0,32),
+        Text="Toque na letra para procurar a placa correspondente no mapa e ir até ela. Requer BillboardGui ou SurfaceGui com texto A–H.",
+        TextSize=10,Font=G,TextWrapped=true,TextXAlignment=LEFT,LayoutOrder=12
+    },"Muted")
+
+    local FlagButtons=AddGrid(MovementPage,4,38,13)
+    for index,letter in ipairs(FlagLetters) do
+        AddButton(FlagButtons,"⚑  "..letter,function()
+            local root=GetLocalRoot()
+            if not root then Notify("Personagem indisponível") return end
+            local target=FindFlag(letter)
+            if not target then
+                Notify("Bandeira "..letter.." não encontrada")
+                return
+            end
+            root.CFrame=target.CFrame*CFrame.new(0,4,-5)
+            Notify("Indo para a bandeira "..letter)
+        end,index)
+    end
 end-- CLOUD X COMPACTO 4/7
 local ConfigFile,SavedConfig="CloudX_config.json",nil
 local function CanFile()return typeof(writefile)=="function" and typeof(readfile)=="function"end
