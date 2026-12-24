@@ -616,7 +616,54 @@ Toggles(AddGrid(VisualPage,3,40,4),Settings,{{"Alerta atrás","BackAlert"}})
 AddSection(MovementPage,"Funções",1)
 Toggles(AddGrid(MovementPage,3,40,2),Settings,{{"Fly","Fly"},{"Noclip","Noclip"}})
 AddSection(MovementPage,"Ajustes",3)
-AddSlider(AddGrid(MovementPage,2,52,4),"Velocidade do voo",Settings,"FlySpeed",10,150,5,1)-- CLOUD X COMPACTO 4/7
+AddSlider(AddGrid(MovementPage,2,52,4),"Velocidade do voo",Settings,"FlySpeed",10,150,5,1)
+
+-- TELEPORTE COM POSICOES SALVAS (3 SLOTS, DURANTE ESTA SESSAO)
+do
+    local TeleportSlots={nil,nil,nil}
+    local function GetLocalRoot()
+        local character=LocalPlayer.Character
+        if not character then return nil end
+        return character:FindFirstChild("HumanoidRootPart") or character:FindFirstChild("Torso")
+    end
+    AddSection(MovementPage,"POSICOES SALVAS",5)
+    local TeleportGrid=AddGrid(MovementPage,3,38,6)
+    local SaveButtons,GoButtons,ClearButtons={},{},{}
+    for i=1,3 do
+        local slot=i
+        SaveButtons[slot]=AddButton(TeleportGrid,"＋ Salvar "..slot,function()
+            local root=GetLocalRoot()
+            if not root then Notify("Personagem indisponível") return end
+            TeleportSlots[slot]=root.CFrame
+            SaveButtons[slot].Text="✓ Posição "..slot
+            Notify("Posição "..slot.." salva")
+        end,(slot-1)*3+1)
+        GoButtons[slot]=AddButton(TeleportGrid,"➜ Ir "..slot,function()
+            local saved=TeleportSlots[slot]
+            if not saved then Notify("Slot "..slot.." vazio") return end
+            local root=GetLocalRoot()
+            if not root then Notify("Personagem indisponível") return end
+            root.CFrame=saved
+            Notify("Indo para posição "..slot)
+        end,(slot-1)*3+2)
+        ClearButtons[slot]=AddButton(TeleportGrid,"✕ Limpar "..slot,function()
+            TeleportSlots[slot]=nil
+            SaveButtons[slot].Text="＋ Salvar "..slot
+            Notify("Posição "..slot.." apagada")
+        end,(slot-1)*3+3)
+    end
+    AddButton(MovementPage,"↩  Voltar à posição salva 1",function()
+        if not TeleportSlots[1] then Notify("Slot 1 vazio") return end
+        local root=GetLocalRoot()
+        if not root then Notify("Personagem indisponível") return end
+        root.CFrame=TeleportSlots[1]
+        Notify("Posição 1 restaurada")
+    end,7)
+    Txt(MovementPage,{
+        Size=U2(1,0,0,34),Text="As posições ficam guardadas nesta sessão. Após sair ou reiniciar o script, será necessário salvá-las novamente.",
+        TextSize=10,Font=G,TextWrapped=true,TextXAlignment=LEFT,LayoutOrder=8
+    },"Muted")
+end-- CLOUD X COMPACTO 4/7
 local ConfigFile,SavedConfig="CloudX_config.json",nil
 local function CanFile()return typeof(writefile)=="function" and typeof(readfile)=="function"end
 local function CollectConfig()
