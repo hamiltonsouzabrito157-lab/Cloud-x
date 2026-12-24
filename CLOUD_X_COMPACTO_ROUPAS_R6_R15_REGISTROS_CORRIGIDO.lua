@@ -97,6 +97,7 @@ LoginSubtitle.TextSize=10
 LoginSubtitle.Parent=LoginFrame
 
 local CloudXAccessMode=nil
+local LoginBox,LoginStatus
 local function MakeAccessButton(name,text,x)
     local b=Instance.new("TextButton")
     b.Name=name
@@ -129,7 +130,7 @@ end
 AdminModeButton.Activated:Connect(function() SelectAccessMode("Admin") end)
 FreeModeButton.Activated:Connect(function() SelectAccessMode("Free") end)
 
-local LoginBox=Instance.new("TextBox")
+LoginBox=Instance.new("TextBox")
 LoginBox.Position=UDim2.fromOffset(14,106)
 LoginBox.Size=UDim2.new(1,-28,0,38)
 LoginBox.BackgroundColor3=Color3.fromRGB(39,32,51)
@@ -156,7 +157,7 @@ LoginButton.TextColor3=Color3.new(1,1,1)
 LoginButton.Parent=LoginFrame
 Instance.new("UICorner",LoginButton).CornerRadius=UDim.new(0,8)
 
-local LoginStatus=Instance.new("TextLabel")
+LoginStatus=Instance.new("TextLabel")
 LoginStatus.BackgroundTransparency=1
 LoginStatus.Position=UDim2.fromOffset(12,198)
 LoginStatus.Size=UDim2.new(1,-24,0,25)
