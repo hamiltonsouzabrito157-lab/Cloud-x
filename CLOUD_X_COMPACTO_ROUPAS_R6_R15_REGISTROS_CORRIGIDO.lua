@@ -286,7 +286,7 @@ StyleNav()
 Content.CanvasPosition=Vector2.zero
 end
 local function CreateNav(n,s,o)
-local b=New("TextButton",{Name=n,Size=U2(1,0,0,40),BackgroundTransparency=1,Text=s.."   "..n,TextSize=13,Font=G,TextXAlignment=LEFT,AutoButtonColor=false,LayoutOrder=o},Sidebar)
+local b=New("TextButton",{Name=n,Size=U2(1,0,0,32),BackgroundTransparency=1,Text=s.."   "..n,TextSize=13,Font=G,TextXAlignment=LEFT,AutoButtonColor=false,LayoutOrder=o},Sidebar)
 Bind(b,"BackgroundColor3","AccentDark")
 Corner(b,9)
 New("UIPadding",{PaddingLeft=UDim.new(0,10)},b)
@@ -2027,8 +2027,8 @@ end
 -- CLOUD X - ESCOPO JOGADOR/EMOTES/ROUPAS
 ;(function()
 -- PÁGINA JOGADOR
-CreateNav("Jogador","♙",5)
-CreateNav("Emotes","♫",6)
+CreateNav("Jogador","♙",6)
+CreateNav("Emotes","♫",7)
 local PlayerPage=CreatePage("Jogador")
 local EmotesPage=CreatePage("Emotes")
 
