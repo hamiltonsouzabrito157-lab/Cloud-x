@@ -618,51 +618,76 @@ Toggles(AddGrid(MovementPage,3,40,2),Settings,{{"Fly","Fly"},{"Noclip","Noclip"}
 AddSection(MovementPage,"Ajustes",3)
 AddSlider(AddGrid(MovementPage,2,52,4),"Velocidade do voo",Settings,"FlySpeed",10,150,5,1)
 
--- TELEPORTE COM POSICOES SALVAS (3 SLOTS, DURANTE ESTA SESSAO)
+-- TELEPORTE POR NOME (LOCAIS SALVOS NESTA SESSAO)
 do
-    local TeleportSlots={nil,nil,nil}
+    local SavedPlaces={}
     local function GetLocalRoot()
         local character=LocalPlayer.Character
         if not character then return nil end
         return character:FindFirstChild("HumanoidRootPart") or character:FindFirstChild("Torso")
     end
-    AddSection(MovementPage,"POSICOES SALVAS",5)
-    local TeleportGrid=AddGrid(MovementPage,2,38,6)
-    local SaveButtons,GoButtons,ClearButtons={},{},{}
-    for i=1,3 do
-        local slot=i
-        SaveButtons[slot]=AddButton(TeleportGrid,"＋ Salvar "..slot,function()
-            local root=GetLocalRoot()
-            if not root then Notify("Personagem indisponível") return end
-            TeleportSlots[slot]=root.CFrame
-            SaveButtons[slot].Text="✓ Posição "..slot
-            Notify("Posição "..slot.." salva")
-        end,(slot-1)*3+1)
-        GoButtons[slot]=AddButton(TeleportGrid,"➜ Ir "..slot,function()
-            local saved=TeleportSlots[slot]
-            if not saved then Notify("Slot "..slot.." vazio") return end
-            local root=GetLocalRoot()
-            if not root then Notify("Personagem indisponível") return end
-            root.CFrame=saved
-            Notify("Indo para posição "..slot)
-        end,(slot-1)*3+2)
-        ClearButtons[slot]=AddButton(TeleportGrid,"✕ Limpar "..slot,function()
-            TeleportSlots[slot]=nil
-            SaveButtons[slot].Text="＋ Salvar "..slot
-            Notify("Posição "..slot.." apagada")
-        end,(slot-1)*3+3)
+
+    AddSection(MovementPage,"MEUS LOCAIS",5)
+    local PlaceName=New("TextBox",{
+        Size=U2(1,0,0,38),BackgroundColor3=Colors.Card,BorderSizePixel=0,
+        Text="",PlaceholderText="Nome do lugar (ex.: Base, Loja, Casa)",
+        PlaceholderColor3=Colors.Muted,TextColor3=Colors.Text,
+        TextSize=12,Font=G,ClearTextOnFocus=false,LayoutOrder=6
+    },MovementPage)
+    Corner(PlaceName,8)
+    Stroke(PlaceName,"AccentDark",1,0.6)
+
+    local PlaceList=New("ScrollingFrame",{
+        Name="SavedPlacesList",Size=U2(1,0,0,112),BackgroundTransparency=1,
+        BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=Colors.Accent,
+        CanvasSize=U2(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
+        ScrollingDirection=Enum.ScrollingDirection.Y,LayoutOrder=8
+    },MovementPage)
+    List(PlaceList,6)
+
+    local function RefreshPlaces()
+        for _,child in ipairs(PlaceList:GetChildren()) do
+            if child:IsA("Frame") or child:IsA("TextButton") then child:Destroy() end
+        end
+        local count=0
+        for name,cf in pairs(SavedPlaces) do
+            count=count+1
+            local row=AddGrid(PlaceList,2,36,count)
+            AddButton(row,"↗  "..name,function()
+                local root=GetLocalRoot()
+                if not root then Notify("Personagem indisponível") return end
+                root.CFrame=cf
+                Notify("Voltando para: "..name)
+            end,1)
+            AddButton(row,"✕  Apagar",function()
+                SavedPlaces[name]=nil
+                RefreshPlaces()
+                Notify("Local apagado: "..name)
+            end,2)
+        end
+        if count==0 then
+            Txt(PlaceList,{Size=U2(1,0,0,28),Text="Nenhum local salvo ainda.",TextSize=11,Font=G,TextXAlignment=LEFT},"Muted")
+        end
     end
-    AddButton(MovementPage,"↩  Voltar à posição salva 1",function()
-        if not TeleportSlots[1] then Notify("Slot 1 vazio") return end
+
+    AddButton(MovementPage,"＋  Salvar minha posição",function()
+        local name=string.gsub(PlaceName.Text or "","^%s*(.-)%s*$","%1")
+        if name=="" then Notify("Digite um nome para o local") return end
+        name=string.sub(name,1,24)
         local root=GetLocalRoot()
         if not root then Notify("Personagem indisponível") return end
-        root.CFrame=TeleportSlots[1]
-        Notify("Posição 1 restaurada")
+        SavedPlaces[name]=root.CFrame
+        PlaceName.Text=""
+        RefreshPlaces()
+        Notify("Local salvo: "..name)
     end,7)
+
+    AddSection(MovementPage,"LOCAIS SALVOS — TOQUE NO NOME PARA VOLTAR",9)
     Txt(MovementPage,{
-        Size=U2(1,0,0,34),Text="As posições ficam guardadas nesta sessão. Após sair ou reiniciar o script, será necessário salvá-las novamente.",
-        TextSize=10,Font=G,TextWrapped=true,TextXAlignment=LEFT,LayoutOrder=8
+        Size=U2(1,0,0,34),Text="Dê um nome ao lugar e salve sua posição. Depois, basta tocar no nome para voltar. Os locais são mantidos apenas enquanto o script estiver aberto.",
+        TextSize=10,Font=G,TextWrapped=true,TextXAlignment=LEFT,LayoutOrder=10
     },"Muted")
+    RefreshPlaces()
 end-- CLOUD X COMPACTO 4/7
 local ConfigFile,SavedConfig="CloudX_config.json",nil
 local function CanFile()return typeof(writefile)=="function" and typeof(readfile)=="function"end
