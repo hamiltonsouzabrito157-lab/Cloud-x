@@ -1617,7 +1617,9 @@ end
 
 -- PÁGINA JOGADOR
 CreateNav("Jogador","♙",5)
+CreateNav("Emotes","♫",6)
 local PlayerPage=CreatePage("Jogador")
+local EmotesPage=CreatePage("Emotes")
 
 AddSection(PlayerPage,"Jogadores do servidor",1)
 
@@ -1726,7 +1728,7 @@ AddButton(SpectateButtons,"■  Parar",StopSpectate,2)
 ;(function()
 -- Port dos recursos principais: catálogo, busca, salvos/favoritos, IDs personalizados,
 -- reprodução, parada, velocidade, loop, prioridade e parar ao mover.
-AddSection(PlayerPage,"GAZE EMOTES",6)
+AddSection(EmotesPage,"ESCOLHA SEU EMOTE",1)
 
 local GazeAvatarEditor=game:GetService("AvatarEditorService")
 local GazeEmoteFile="CloudX_GazeEmotes.json"
@@ -1930,40 +1932,40 @@ local function GazeMakeSearchParams(keyword)
 end
 local function GazeClearResults(container)
     for _,child in ipairs(container:GetChildren()) do
-        if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
+        if not child:IsA("UIListLayout") and not child:IsA("UIGridLayout") and not child:IsA("UIPadding") then child:Destroy() end
     end
 end
 local function GazeAddResultCard(container,item,index)
     local card=New("Frame",{
-        Size=U2(1,-6,0,66),BackgroundColor3=Colors.Card,BorderSizePixel=0,
+        Size=U2(1,0,0,148),BackgroundColor3=Colors.Card,BorderSizePixel=0,
         LayoutOrder=index or 1
     },container)
     Corner(card,8)
     Stroke(card,"AccentDark",1,0.55)
     local thumb=New("ImageLabel",{
-        Position=UO(6,6),Size=UO(52,52),BackgroundColor3=Colors.Side,
+        Position=U2(0.5,-48,0,7),Size=UO(96,82),BackgroundColor3=Colors.Side,
         BorderSizePixel=0,ScaleType=Enum.ScaleType.Fit,
         Image="rbxthumb://type=Asset&id="..tostring(item.AssetId or item.Id).."&w=150&h=150"
     },card)
     Corner(thumb,6)
     local title=Txt(card,{
-        Position=UO(65,5),Size=U2(1,-72,0,25),Text=tostring(item.Name or "Emote"),
+        Position=U2(0,5,0,93),Size=U2(1,-10,0,20),Text=tostring(item.Name or "Emote"),
         TextSize=11,Font=GB,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd
     },"Text")
     local idLabel=Txt(card,{
-        Position=UO(65,29),Size=U2(1,-72,0,15),
+        Position=U2(0,5,0,113),Size=U2(1,-10,0,14),
         Text="ID: "..tostring(item.AssetId or item.Id).."  •  "..(tonumber(item.Price)==0 and "Grátis" or tostring(item.Price)),
         TextSize=9,Font=G,TextXAlignment=LEFT
     },"Muted")
     local play=New("TextButton",{
-        AnchorPoint=V2(1,0),Position=U2(1,-6,0,5),Size=UO(54,25),
+        Position=U2(0,5,1,-27),Size=U2(0.5,-8,0,22),
         Text="▶ Play",TextSize=10,Font=GB,TextColor3=WHITE,
         BackgroundColor3=Colors.Accent,BorderSizePixel=0,AutoButtonColor=true
     },card)
     Corner(play,6)
     play.Activated:Connect(function() GazePlay(item.AssetId or item.Id,item.Name) end)
     local save=New("TextButton",{
-        AnchorPoint=V2(1,0),Position=U2(1,-6,0,34),Size=UO(54,25),
+        Position=U2(0.5,3,1,-27),Size=U2(0.5,-8,0,22),
         Text=GazeFindSaved(item.AssetId or item.Id) and "★ Salvo" or "☆ Salvar",
         TextSize=9,Font=GB,TextColor3=WHITE,BackgroundColor3=Colors.Side,
         BorderSizePixel=0,AutoButtonColor=true
@@ -2034,7 +2036,7 @@ local function GazeSearchCatalog(nextPage)
     end)
 end
 
-local GazeTabs=AddGrid(PlayerPage,3,34,7)
+local GazeTabs=AddGrid(EmotesPage,2,36,2)
 local function GazeTabButton(label,order)
     local button=AddButton(GazeTabs,label,function()
         GazeCurrentTab=label
@@ -2046,9 +2048,8 @@ local function GazeTabButton(label,order)
 end
 GazeTabButton("Catálogo",1)
 GazeTabButton("Salvos",2)
-GazeTabButton("Config.",3)
 
-local GazeSearchRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=8},PlayerPage)
+local GazeSearchRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=3},EmotesPage)
 GazeSearchBox=New("TextBox",{
     Position=UO(0,0),Size=U2(1,-88,1,0),BackgroundColor3=Colors.Card,
     BorderSizePixel=0,Text="",PlaceholderText="Buscar emotes...",
@@ -2065,25 +2066,26 @@ Corner(GazeSearchButton,7)
 GazeSearchButton.Activated:Connect(function() GazeSearchCatalog(false) end)
 GazeSearchBox.FocusLost:Connect(function(enter) if enter then GazeSearchCatalog(false) end end)
 
-GazeStatus=Txt(PlayerPage,{
+GazeStatus=Txt(EmotesPage,{
     Size=U2(1,0,0,18),Text="Catálogo de emotes • R6/R15",
-    TextSize=10,Font=G,TextXAlignment=LEFT,LayoutOrder=9
+    TextSize=10,Font=G,TextXAlignment=LEFT,LayoutOrder=4
 },"Muted")
 local GazeResultsFrame=New("ScrollingFrame",{
     Size=U2(1,0,0,210),BackgroundColor3=Colors.Side,BorderSizePixel=0,
     ScrollBarThickness=3,ScrollBarImageColor3=Colors.Accent,
     CanvasSize=U2(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
-    ScrollingDirection=Enum.ScrollingDirection.Y,LayoutOrder=10
-},PlayerPage)
+    ScrollingDirection=Enum.ScrollingDirection.Y,LayoutOrder=5
+},EmotesPage)
 Corner(GazeResultsFrame,8)
 New("UIPadding",{PaddingTop=UDim.new(0,5),PaddingBottom=UDim.new(0,5),PaddingLeft=UDim.new(0,5),PaddingRight=UDim.new(0,5)},GazeResultsFrame)
-List(GazeResultsFrame,5)
+New("UIGridLayout",{CellSize=U2(0.5,-8,0,148),CellPadding=UO(8,8),SortOrder=LO},GazeResultsFrame)
 GazeCatalogResults=GazeResultsFrame
 GazeSavedResults=GazeResultsFrame
 GazeRenderCatalog()
+GazeSearchCatalog(false)
 
-AddSection(PlayerPage,"Adicionar emote por ID",11)
-local GazeCustomRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=12},PlayerPage)
+AddSection(EmotesPage,"Adicionar manualmente (opcional)",6)
+local GazeCustomRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=12},EmotesPage)
 GazeIdBox=New("TextBox",{
     Size=U2(0.48,-4,1,0),BackgroundColor3=Colors.Card,BorderSizePixel=0,
     Text="",PlaceholderText="ID da animação/emote",PlaceholderColor3=Colors.Muted,
@@ -2097,17 +2099,17 @@ GazeNameBox=New("TextBox",{
     Font=G,ClearTextOnFocus=false
 },GazeCustomRow)
 Corner(GazeNameBox,7)
-AddButton(PlayerPage,"＋  Adicionar aos salvos",function()
+AddButton(EmotesPage,"＋  Adicionar aos salvos",function()
     local id=tonumber(GazeIdBox.Text)
     if not id or id<=0 then GazeNotify("Digite um ID válido") return end
     GazeSaveItem({Id=id,AssetId=id,Name=(GazeNameBox.Text~="" and GazeNameBox.Text or ("Emote "..id)),Price=0})
     GazeRenderSaved()
-end,13)
-AddButton(PlayerPage,"■  Parar emote atual",GazeStop,14)
+end,7)
+AddButton(EmotesPage,"■  Parar emote atual",GazeStop,8)
 
-AddSection(PlayerPage,"Configurações do Gaze",15)
+AddSection(EmotesPage,"CONFIGURAÇÕES",9)
 local function GazeToggle(label,key,order)
-    local button=AddButton(PlayerPage,"",function()
+    local button=AddButton(EmotesPage,"",function()
         GazeConfig[key]=not GazeConfig[key]
         GazeSaveJson(GazeConfigFile,GazeConfig)
         button.Text=(GazeConfig[key] and "✓  " or "○  ")..label
@@ -2120,7 +2122,7 @@ GazeMoveButton=GazeToggle("Parar ao se mover","Stop Emote When Moving",16)
 GazeLoopButton=GazeToggle("Repetir animação (Loop)","Looped",17)
 GazeOtherButton=GazeToggle("Parar outras animações","Stop Other Animations On Play",18)
 GazePriorityButton=GazeToggle("Prioridade alta","High Priority",19)
-local GazeSpeedRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=20},PlayerPage)
+local GazeSpeedRow=New("Frame",{Size=U2(1,0,0,38),BackgroundTransparency=1,LayoutOrder=14},EmotesPage)
 Txt(GazeSpeedRow,{Size=U2(0.42,0,1,0),Text="Velocidade (0.1–5)",TextSize=10,Font=G,TextXAlignment=LEFT},"Text")
 GazeSpeedBox=New("TextBox",{
     Position=U2(0.45,0,0,0),Size=U2(0.55,0,1,0),BackgroundColor3=Colors.Card,
@@ -2139,7 +2141,7 @@ GazeSpeedBox.FocusLost:Connect(function()
         pcall(function() GazeCurrentTrack:AdjustSpeed(GazeConfig["Speed"]) end)
     end
 end)
-AddButton(PlayerPage,"↻  Restaurar configurações",function()
+AddButton(EmotesPage,"↻  Restaurar configurações",function()
     GazeConfig={
         ["Stop Emote When Moving"]=true,["Fade In"]=0.12,["Fade Out"]=0.12,
         ["Weight"]=1,["Speed"]=1,["Time Position"]=0,["Looped"]=true,
@@ -2152,7 +2154,7 @@ AddButton(PlayerPage,"↻  Restaurar configurações",function()
     GazePriorityButton.Text="✓  Prioridade alta"
     GazeSpeedBox.Text="1"
     GazeNotify("Configurações restauradas")
-end,21)
+end,15)
 
 
 end)()
