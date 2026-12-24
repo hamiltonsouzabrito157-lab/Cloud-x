@@ -2019,6 +2019,8 @@ end
 end
 end
 
+-- CLOUD X - ESCOPO JOGADOR/EMOTES/ROUPAS
+;(function()
 -- PÁGINA JOGADOR
 CreateNav("Jogador","♙",5)
 CreateNav("Emotes","♫",6)
@@ -2781,3 +2783,4 @@ ClearRadar()
 end)
 
 print("CLOUD X: Radar e Spectate carregados!")
+end)() -- fim do escopo Jogador/Emotes
