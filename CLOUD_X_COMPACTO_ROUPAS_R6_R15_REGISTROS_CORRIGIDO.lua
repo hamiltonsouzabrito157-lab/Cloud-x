@@ -1814,8 +1814,7 @@ local function GazeResolveAnimationId(assetId)
         description.FallAnimation=id
         description.ClimbAnimation=id
         description.SwimAnimation=id
-        local rig=GazeHumanoid and GazeHumanoid.RigType or Enum.HumanoidRigType.R15
-        local model=Players:CreateHumanoidModelFromDescription(description,rig)
+        local model=Players:CreateHumanoidModelFromDescription(description,Enum.HumanoidRigType.R15)
         local animate=model:FindFirstChild("Animate")
         if animate then
             for _,obj in ipairs(animate:GetDescendants()) do
@@ -1999,6 +1998,15 @@ local function GazeSearchCatalog(nextPage)
             if nextPage and GazeCatalogPages then
                 GazeCatalogPages:AdvanceToNextPageAsync()
                 return GazeCatalogPages
+            end
+            if GazeHumanoid and GazeHumanoid.RigType==Enum.HumanoidRigType.R6 then
+                return {
+                    IsFinished=true,
+                    GetCurrentPage=function()
+                        return {{Id=115314801778772,Name="Dance If Youre The Best",AssetId=115314801778772,Price=0}}
+                    end,
+                    AdvanceToNextPageAsync=function() end
+                }
             end
             return GazeAvatarEditor:SearchCatalog(GazeMakeSearchParams(GazeSearchBox and GazeSearchBox.Text or ""))
         end)
