@@ -627,7 +627,7 @@ do
         return character:FindFirstChild("HumanoidRootPart") or character:FindFirstChild("Torso")
     end
     AddSection(MovementPage,"POSICOES SALVAS",5)
-    local TeleportGrid=AddGrid(MovementPage,3,38,6)
+    local TeleportGrid=AddGrid(MovementPage,2,38,6)
     local SaveButtons,GoButtons,ClearButtons={},{},{}
     for i=1,3 do
         local slot=i
