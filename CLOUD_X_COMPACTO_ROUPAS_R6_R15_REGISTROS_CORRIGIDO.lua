@@ -1,6 +1,6 @@
 -- CLOUD X COMPACTO 1/7
 -- Apelidos: U2=UDim2.new UO=fromOffset US=fromScale V2=Vector2.new RGB=Color3.fromRGB G/GB=Gotham/Bold
-print("CLOUD X: iniciando...")
+print("[CLOUD X DEBUG] 1 - arquivo iniciou")
 local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
 local RunService=game:GetService("RunService")
@@ -24,6 +24,7 @@ local CloudXKeyOptions = {
     {Name="7 dias",Seconds=604800},{Name="30 dias",Seconds=2592000}
 }
 local function CloudXLoadKeys()
+print("[CLOUD X DEBUG] 2 - sistema de Keys carregado")
     if type(readfile)=="function" then
         local ok,data=pcall(function() return HttpService:JSONDecode(readfile(CloudXKeyFile)) end)
         if ok and type(data)=="table" then CloudXKeys=data end
@@ -60,6 +61,7 @@ LoginGui.Name="CloudX_KeyLogin"
 LoginGui.ResetOnSpawn=false
 LoginGui.IgnoreGuiInset=true
 LoginGui.Parent=PlayerGui
+print("[CLOUD X DEBUG] 3 - LoginGui criado:", LoginGui:GetFullName())
 local LoginFrame=Instance.new("Frame")
 LoginFrame.AnchorPoint=Vector2.new(0.5,0.5)
 LoginFrame.Position=UDim2.fromScale(0.5,0.5)
@@ -112,6 +114,7 @@ LoginStatus.TextColor3=Color3.fromRGB(165,155,180)
 LoginStatus.TextSize=10
 LoginStatus.Parent=LoginFrame
 local CloudXAuthenticated=false
+print("[CLOUD X DEBUG] 4 - tela de login montada")
 LoginButton.Activated:Connect(function()
     local ok,message=CloudXCheckKey(LoginBox.Text)
     LoginStatus.Text=message
@@ -121,7 +124,9 @@ end)
 LoginBox.FocusLost:Connect(function(enter)
     if enter then LoginButton:Activate() end
 end)
+print("[CLOUD X DEBUG] 5 - aguardando autenticação")
 repeat task.wait() until CloudXAuthenticated
+print("[CLOUD X DEBUG] 6 - autenticação concluída")
 LoginGui:Destroy()
 
 
