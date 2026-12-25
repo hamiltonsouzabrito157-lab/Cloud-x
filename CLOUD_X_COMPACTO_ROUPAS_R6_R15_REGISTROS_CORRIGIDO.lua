@@ -297,7 +297,7 @@ Txt(r,{Position=top and UO(12,8) or UO(12,0),Size=top and U2(1,-24,0,18) or U2(0
 return r
 end
 local function AddToggle(par,t,tbl,key,o)
-local c=Card("TextButton",{Text="",AutoButtonColor=false,LayoutOrder=o or 0},par)
+local c=Card("TextButton",{Size=U2(1,0,0,40),Text="",AutoButtonColor=false,LayoutOrder=o or 0},par)
 Txt(c,{Position=UO(10,0),Size=U2(1,-52,1,0),Text=t,TextSize=12,Font=G,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd},"Text")
 local sw=New("Frame",{AnchorPoint=V2(1,0.5),Position=U2(1,-8,0.5,0),Size=UO(32,18),BorderSizePixel=0},c)
 Corner(sw,9)
@@ -318,7 +318,7 @@ end)
 return c
 end-- CLOUD X COMPACTO 3/7
 local function AddSlider(par,label,tbl,key,mn,mx,step,o,onChange)
-local c=Card("Frame",{LayoutOrder=o or 0},par)
+local c=Card("Frame",{Size=U2(1,0,0,52),LayoutOrder=o or 0},par)
 Txt(c,{Position=UO(12,6),Size=U2(1,-70,0,18),Text=label,TextSize=12,Font=G,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd},"Text")
 local vl=Txt(c,{AnchorPoint=V2(1,0),Position=U2(1,-12,0,6),Size=UO(50,18),TextSize=12,Font=GB,TextXAlignment=Enum.TextXAlignment.Right},"Accent")
 local hit=New("TextButton",{Position=U2(0,0,0,26),Size=U2(1,0,1,-26),BackgroundTransparency=1,Text=""},c)
@@ -366,7 +366,7 @@ return c
 end
 
 local function AddList(par,label,tbl,key,opts,names,o)
-local c=Card("Frame",{LayoutOrder=o or 0},par)
+local c=Card("Frame",{Size=U2(1,0,0,40),LayoutOrder=o or 0},par)
 Txt(c,{Position=UO(12,0),Size=U2(0.42,-12,1,0),Text=label,TextSize=12,Font=G,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd},"Text")
 local b=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-8,0.5,0),Size=U2(0.55,-8,0,30),BackgroundColor3=WHITE,BackgroundTransparency=0.92,BorderSizePixel=0,TextSize=12,Font=GB,AutoButtonColor=false},c)
 Bind(b,"TextColor3","Text")
@@ -694,7 +694,7 @@ Settings.NPCESPNames=Settings.NPCESPNames~=false
 Settings.NPCESPHighlight=Settings.NPCESPHighlight~=false
 Settings.NPCESPMaxDistance=Settings.NPCESPMaxDistance or 1500
 -- SUBPAINEL DE NPCs, INDEPENDENTE E RECOLHÍVEL
-local NPCDisplay=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,LayoutOrder=3},ESPDisplayBody)
+local NPCDisplay=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,LayoutOrder=4},VisualPage)
 List(NPCDisplay,6)
 local NPCDisplayButton=Card("TextButton",{Size=U2(1,0,0,40),Text="",AutoButtonColor=false,LayoutOrder=1},NPCDisplay)
 Txt(NPCDisplayButton,{Position=UO(12,0),Size=U2(1,-48,1,0),Text="ESP - NPCs",TextSize=12,Font=GB,TextXAlignment=LEFT},"Text")
@@ -837,13 +837,14 @@ do
         Circle.Visible=enabled and style=="Círculo"
         Circle.Size=UO(size*2,size*2)
     end
-    AddSection(VisualPage,"MIRA PERSONALIZADA",4)
-    AddToggle(VisualPage,"Ativar mira na tela",Settings,"CustomAimEnabled",5)
-    AddList(VisualPage,"Formato",Settings,"CrosshairStyle",{"Cruz","Ponto","Círculo","Cruz + Ponto"},nil,6)
-    AddList(VisualPage,"Cor",Settings,"CrosshairColor",ESPColorNames,nil,7)
-    AddSlider(VisualPage,"Tamanho",Settings,"CrosshairSize",4,30,1,8)
-    AddSlider(VisualPage,"Espessura",Settings,"CrosshairThickness",1,6,1,9)
-    AddSlider(VisualPage,"Espaço do centro",Settings,"CrosshairGap",0,14,1,10)
+    local CrosshairPanel=AddStack(VisualPage,5)
+    AddSection(CrosshairPanel,"MIRA PERSONALIZADA",1)
+    AddToggle(CrosshairPanel,"Ativar mira na tela",Settings,"CustomAimEnabled",2)
+    AddList(CrosshairPanel,"Formato",Settings,"CrosshairStyle",{"Cruz","Ponto","Círculo","Cruz + Ponto"},nil,3)
+    AddList(CrosshairPanel,"Cor",Settings,"CrosshairColor",ESPColorNames,nil,4)
+    AddSlider(CrosshairPanel,"Tamanho",Settings,"CrosshairSize",4,30,1,5)
+    AddSlider(CrosshairPanel,"Espessura",Settings,"CrosshairThickness",1,6,1,6)
+    AddSlider(CrosshairPanel,"Espaço do centro",Settings,"CrosshairGap",0,14,1,7)
     for _,refresh in ipairs({RefreshCrosshair}) do OnRefresh(refresh) end
     Connect(CrosshairGui.Destroying,function() end)
     local lastCrosshairState=""
