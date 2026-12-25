@@ -1,0 +1,49 @@
+name: Cloud X - Painel Admin
+
+on:
+  workflow_dispatch:
+    inputs:
+      maintenance:
+        description: "Ativar manutenção global?"
+        required: true
+        type: boolean
+        default: false
+      message:
+        description: "Mensagem exibida durante a manutenção"
+        required: true
+        type: string
+        default: "Cloud X temporariamente em manutenção."
+
+permissions:
+  contents: write
+
+jobs:
+  update-admin-config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Atualizar configuração
+        env:
+          MAINTENANCE: ${{ inputs.maintenance }}
+          MAINTENANCE_MESSAGE: ${{ inputs.message }}
+        run: |
+          python - <<'PY'
+          import json, os
+          config = {
+              "maintenance": os.environ["MAINTENANCE"].lower() == "true",
+              "message": os.environ["MAINTENANCE_MESSAGE"]
+          }
+          with open("CONFIG_CLOUD_X.json", "w", encoding="utf-8") as f:
+              json.dump(config, f, ensure_ascii=False, indent=2)
+              f.write("\\n")
+          PY
+
+      - name: Salvar no GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CONFIG_CLOUD_X.json
+          git commit -m "Update Cloud X admin settings" || exit 0
+          git push
