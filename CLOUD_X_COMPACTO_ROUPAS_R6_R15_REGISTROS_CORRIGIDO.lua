@@ -50,6 +50,23 @@ if AdminConfig.Maintenance then
     panel.BorderSizePixel=0
     panel.Parent=bg
     Instance.new("UICorner",panel).CornerRadius=UDim.new(0,14)
+    local closeButton=Instance.new("TextButton")
+    closeButton.Name="CloseMaintenance"
+    closeButton.AnchorPoint=Vector2.new(1,0)
+    closeButton.Position=UDim2.new(1,-10,0,10)
+    closeButton.Size=UDim2.fromOffset(30,30)
+    closeButton.BackgroundColor3=Color3.fromRGB(55,40,70)
+    closeButton.BorderSizePixel=0
+    closeButton.Text="×"
+    closeButton.TextColor3=Color3.fromRGB(245,240,255)
+    closeButton.TextSize=22
+    closeButton.Font=Enum.Font.GothamBold
+    closeButton.AutoButtonColor=true
+    closeButton.Parent=panel
+    Instance.new("UICorner",closeButton).CornerRadius=UDim.new(0,8)
+    closeButton.Activated:Connect(function()
+        maintenanceGui:Destroy()
+    end)
     local title=Instance.new("TextLabel")
     title.BackgroundTransparency=1
     title.Position=UDim2.fromOffset(12,18)
