@@ -115,7 +115,7 @@ ScreenGui.DisplayOrder=999
 local SplashStart=os.clock()
 local Splash=New("Frame",{
     Name="CloudXLoading",Size=US(1,1),
-    BackgroundColor3=RGB(8,6,14),BackgroundTransparency=1,
+    BackgroundColor3=RGB(8,6,14),BackgroundTransparency=0,
     BorderSizePixel=0,ZIndex=100,Active=true
 },ScreenGui)
 local SplashGlow=New("Frame",{
@@ -859,16 +859,18 @@ local WallpaperImage=New("ImageLabel",{
     ScaleType=Enum.ScaleType.Crop,ZIndex=0
 },Main)
 local WallpaperChoices={
-    {"Naruto","Naruto • Uzumaki","13392259125"},
-    {"Attack on Titan","Eren Yeager","6479589861"},
+    {"Naruto","Naruto Uzumaki","13392259125"},
+    {"Naruto","Naruto e Kurama","412408098"},
+    {"Naruto","Itachi Uchiha","4733089577"},
+    {"Attack on Titan","Eren Yeager","6479589870"},
     {"Attack on Titan","Hange Zoe","6072474496"},
-    {"Jujutsu Kaisen","Satoru Gojo","11486398747"},
-    {"One Piece","Monkey D. Luffy","17639894445"},
+    {"Jujutsu Kaisen","Satoru Gojo","11486398809"},
+    {"One Piece","Luffy Gear 5","17639894445"},
     {"Demon Slayer","Nezuko Kamado","5444301508"},
-    {"Death Note","L Lawliet","5833222281"},
-    {"Naruto","Itachi Uchiha","4733089568"},
     {"Demon Slayer","Zenitsu Agatsuma","6239939495"},
-    {"Chainsaw Man","Power","11778372953"}
+    {"Chainsaw Man","Power","11778372953"},
+    {"Death Note","L Lawliet","5833222294"},
+    {"Dragon Ball","Goku","8839224809"}
 }
 local WallpaperIndex=0
 local WallpaperMotion=false
@@ -893,7 +895,7 @@ for index,choice in ipairs(WallpaperChoices) do
         Position=UO(4,4),Size=U2(1,-8,0,55),
         BackgroundColor3=Colors.Card,BorderSizePixel=0,
         ScaleType=Enum.ScaleType.Crop,
-        Image="rbxthumb://type=Asset&id="..choice[3].."&w=150&h=100"
+        Image="rbxassetid://"..choice[3]
     },tile)
     Corner(thumb,6)
     local caption=New("TextLabel",{
@@ -1550,7 +1552,7 @@ StopFly()
 RestoreNoclip()
 local ExitLayer=New("Frame",{
     Name="CloudXClosing",Size=US(1,1),BackgroundColor3=RGB(8,6,14),
-    BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=200,Active=true
+    BackgroundTransparency=0,BorderSizePixel=0,ZIndex=200,Active=true
 },ScreenGui)
 local ExitPanel=New("Frame",{
     AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(260,172),
