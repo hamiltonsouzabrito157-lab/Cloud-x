@@ -887,7 +887,58 @@ Notify("Tecla do menu: "..i.KeyCode.Name)
 task.delay(0.2,function()WaitingKey=false end)
 end
 end)
-AddSection(CustomizePage,"Opções",3)
+-- WALLPAPERS ANIME E EFEITOS DE FUNDO
+local WallpaperImage=New("ImageLabel",{
+    Name="CloudX_Wallpaper",Size=U2(1,0,1,0),Position=UO(0,0),
+    BackgroundTransparency=1,Image="",ImageTransparency=0.78,
+    ScaleType=Enum.ScaleType.Crop,ZIndex=0
+},Main)
+local WallpaperChoices={
+    {"Anime roxo", "rbxassetid://5252447892"},
+    {"Anime neon", "rbxassetid://6421296789"},
+    {"Anime aesthetic", "rbxassetid://6675147486"},
+    {"Manga", "rbxassetid://5191098772"}
+}
+local WallpaperIndex=0
+local WallpaperMotion=false
+local WallpaperGradient=New("UIGradient",{Rotation=0,Color=ColorSequence.new({
+    ColorSequenceKeypoint.new(0,RGB(115,65,190)),
+    ColorSequenceKeypoint.new(0.5,RGB(220,160,255)),
+    ColorSequenceKeypoint.new(1,RGB(75,45,130))
+}),Transparency=NumberSequence.new(0.25)},WallpaperImage)
+local WallpaperTween=nil
+AddSection(CustomizePage,"WALLPAPER E ANIMAÇÕES",3)
+local wp=AddStack(CustomizePage,4)
+local WallpaperLabel=Txt(wp,{Size=U2(1,0,0,24),Text="Fundo: padrão do CLOUD X",TextSize=11,Font=G,TextXAlignment=LEFT},"Text")
+AddButton(wp,"🖼  Próximo wallpaper de anime",function()
+    WallpaperIndex=WallpaperIndex%#WallpaperChoices+1
+    local choice=WallpaperChoices[WallpaperIndex]
+    WallpaperImage.Image=choice[2]
+    WallpaperImage.ImageTransparency=0.80
+    WallpaperLabel.Text="Fundo: "..choice[1]
+    Notify("Wallpaper: "..choice[1])
+end,1)
+AddButton(wp,"✦  Remover wallpaper",function()
+    WallpaperImage.Image=""
+    WallpaperIndex=0
+    WallpaperLabel.Text="Fundo: padrão do CLOUD X"
+    Notify("Wallpaper removido")
+end,2)
+local MotionButton
+MotionButton=AddButton(wp,"✧  Animação de brilho: desligada",function()
+    WallpaperMotion=not WallpaperMotion
+    if WallpaperMotion then
+        WallpaperTween=TweenService:Create(WallpaperGradient,TweenInfo.new(8,Enum.EasingStyle.Linear,Enum.EasingDirection.InOut,-1),{Rotation=360})
+        WallpaperTween:Play()
+        MotionButton.Text="✓  Animação de brilho: ligada"
+    else
+        if WallpaperTween then WallpaperTween:Cancel() WallpaperTween=nil end
+        WallpaperGradient.Rotation=0
+        MotionButton.Text="✧  Animação de brilho: desligada"
+    end
+    Notify(WallpaperMotion and "Animação ativada" or "Animação desativada")
+end,3)
+AddSection(CustomizePage,"Opções",5)
 Toggles(AddGrid(CustomizePage,3,40,4),UI,{{"Mostrar FPS","ShowFPS"},{"Notificações","Notify"},{"Arrastar menu","Drag"}})
 AddSection(CustomizePage,"Configuração",5)
 local cf=AddGrid(CustomizePage,3,38,6)
