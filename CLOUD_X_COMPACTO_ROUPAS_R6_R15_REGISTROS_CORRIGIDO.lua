@@ -110,101 +110,66 @@ if old then old:Destroy()end
 end
 local ScreenGui=New("ScreenGui",{Name="CloudX",ResetOnSpawn=false,IgnoreGuiInset=true,ZIndexBehavior=Enum.ZIndexBehavior.Sibling},PlayerGui)
 
--- CLOUD X: TELA DE ABERTURA
+-- CLOUD X: TELA DE ABERTURA COM PROGRESSO
 ScreenGui.DisplayOrder=999
+local SplashStart=os.clock()
 local Splash=New("Frame",{
-    Name="CloudXLoading",
-    Size=US(1,1),
-    BackgroundColor3=RGB(12,10,19),
-    BorderSizePixel=0,
-    ZIndex=100
+    Name="CloudXLoading",Size=US(1,1),
+    BackgroundColor3=RGB(8,6,14),BackgroundTransparency=1,
+    BorderSizePixel=0,ZIndex=100,Active=true
 },ScreenGui)
 local SplashGlow=New("Frame",{
-    AnchorPoint=V2(0.5,0.5),
-    Position=US(0.5,0.5),
-    Size=UO(270,270),
-    BackgroundColor3=RGB(100,35,160),
-    BackgroundTransparency=0.82,
-    BorderSizePixel=0,
-    ZIndex=101
+    AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),
+    Size=UO(230,190),BackgroundColor3=RGB(100,35,160),
+    BackgroundTransparency=0.78,BorderSizePixel=0,ZIndex=101
 },Splash)
-Corner(SplashGlow,135)
+Corner(SplashGlow,24)
 local SplashPanel=New("Frame",{
-    AnchorPoint=V2(0.5,0.5),
-    Position=US(0.5,0.5),
-    Size=UO(300,210),
-    BackgroundColor3=RGB(22,18,31),
-    BorderSizePixel=0,
-    ZIndex=102
+    AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),
+    Size=UO(260,172),BackgroundColor3=RGB(22,18,31),
+    BorderSizePixel=0,ZIndex=102
 },Splash)
-Corner(SplashPanel,18)
-local SplashStroke=New("UIStroke",{Color=RGB(145,75,220),Transparency=0.35,Thickness=1.4},SplashPanel)
+Corner(SplashPanel,16)
+local SplashStroke=New("UIStroke",{Color=RGB(145,75,220),Transparency=0.25,Thickness=1.5},SplashPanel)
 local SplashLogo=New("TextLabel",{
-    AnchorPoint=V2(0.5,0),
-    Position=US(0.5,0),
-    Size=UO(74,65),
-    BackgroundTransparency=1,
-    Text="☁",
-    TextColor3=RGB(190,115,255),
-    TextSize=54,
-    Font=GB,
-    ZIndex=103
+    AnchorPoint=V2(0.5,0),Position=US(0.5,0),
+    Size=UO(60,48),BackgroundTransparency=1,Text="☁",
+    TextColor3=RGB(190,115,255),TextSize=40,Font=GB,ZIndex=103
 },SplashPanel)
 local SplashTitle=New("TextLabel",{
-    Position=UO(0,70),
-    Size=U2(1,0,0,30),
-    BackgroundTransparency=1,
-    Text="CLOUD X",
-    TextColor3=WHITE,
-    TextSize=24,
-    Font=GB,
-    ZIndex=103
+    Position=UO(0,49),Size=U2(1,0,0,27),BackgroundTransparency=1,
+    Text="CLOUD X",TextColor3=WHITE,TextSize=21,Font=GB,ZIndex=103
 },SplashPanel)
 local SplashSubtitle=New("TextLabel",{
-    Position=UO(0,101),
-    Size=U2(1,0,0,20),
-    BackgroundTransparency=1,
-    Text="PREPARANDO SUA EXPERIÊNCIA",
-    TextColor3=RGB(165,150,185),
-    TextSize=9,
-    Font=GB,
-    ZIndex=103
+    Position=UO(0,77),Size=U2(1,0,0,18),BackgroundTransparency=1,
+    Text="PREPARANDO SUA EXPERIÊNCIA",TextColor3=RGB(165,150,185),
+    TextSize=8,Font=GB,ZIndex=103
 },SplashPanel)
 local SplashTrack=New("Frame",{
-    Position=UO(25,145),
-    Size=U2(1,-50,0,5),
-    BackgroundColor3=RGB(48,39,60),
-    BorderSizePixel=0,
-    ZIndex=103
+    Position=UO(22,112),Size=U2(1,-44,0,6),
+    BackgroundColor3=RGB(48,39,60),BorderSizePixel=0,ZIndex=103
 },SplashPanel)
 Corner(SplashTrack,5)
 local SplashFill=New("Frame",{
-    Size=U2(0.08,0,1,0),
-    BackgroundColor3=RGB(165,85,255),
-    BorderSizePixel=0,
-    ZIndex=104
+    Size=U2(0.03,0,1,0),BackgroundColor3=RGB(165,85,255),
+    BorderSizePixel=0,ZIndex=104
 },SplashTrack)
 Corner(SplashFill,5)
 local SplashStatus=New("TextLabel",{
-    Position=UO(0,158),
-    Size=U2(1,0,0,22),
-    BackgroundTransparency=1,
-    Text="Carregando funções...",
-    TextColor3=RGB(185,170,205),
-    TextSize=10,
-    Font=G,
-    ZIndex=103
+    Position=UO(0,126),Size=U2(1,0,0,22),BackgroundTransparency=1,
+    Text="Carregando funções...  0%",TextColor3=RGB(185,170,205),
+    TextSize=10,Font=G,ZIndex=103
 },SplashPanel)
+Tween(SplashFill,2.65,{Size=U2(0.88,0,1,0)})
 task.spawn(function()
-    while Splash.Parent do
-        Tween(SplashFill,0.7,{Size=U2(0.88,0,1,0)})
-        task.wait(0.75)
-        if not Splash.Parent then break end
-        Tween(SplashFill,0.7,{Size=U2(0.12,0,1,0)})
-        task.wait(0.75)
+    for i=1,88 do
+        if not Splash.Parent then return end
+        SplashStatus.Text="Carregando funções...  "..i.."%"
+        task.wait(0.03)
     end
 end)
-local Main=New("CanvasGroup",{Name="Main",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(600,380),BorderSizePixel=0},ScreenGui)
+
+local Main=New("CanvasGroup"local Main=New("CanvasGroup",{Name="Main",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(600,380),BorderSizePixel=0},ScreenGui)
 Bind(Main,"BackgroundColor3","Window")
 Corner(Main,14)
 Stroke(Main,"AccentDark",1.5,0.2)
@@ -887,17 +852,23 @@ Notify("Tecla do menu: "..i.KeyCode.Name)
 task.delay(0.2,function()WaitingKey=false end)
 end
 end)
--- WALLPAPERS ANIME E EFEITOS DE FUNDO
+-- WALLPAPERS DE ANIME EM GALERIA
 local WallpaperImage=New("ImageLabel",{
     Name="CloudX_Wallpaper",Size=U2(1,0,1,0),Position=UO(0,0),
-    BackgroundTransparency=1,Image="",ImageTransparency=0.78,
+    BackgroundTransparency=1,Image="",ImageTransparency=0.80,
     ScaleType=Enum.ScaleType.Crop,ZIndex=0
 },Main)
 local WallpaperChoices={
-    {"Anime roxo", "rbxassetid://5252447892"},
-    {"Anime neon", "rbxassetid://6421296789"},
-    {"Anime aesthetic", "rbxassetid://6675147486"},
-    {"Manga", "rbxassetid://5191098772"}
+    {"Naruto","Naruto • Uzumaki","13392259125"},
+    {"Attack on Titan","Eren Yeager","6479589861"},
+    {"Attack on Titan","Hange Zoe","6072474496"},
+    {"Jujutsu Kaisen","Satoru Gojo","11486398747"},
+    {"One Piece","Monkey D. Luffy","17639894445"},
+    {"Demon Slayer","Nezuko Kamado","5444301508"},
+    {"Death Note","L Lawliet","5833222281"},
+    {"Naruto","Itachi Uchiha","4733089568"},
+    {"Demon Slayer","Zenitsu Agatsuma","6239939495"},
+    {"Chainsaw Man","Power","11778372953"}
 }
 local WallpaperIndex=0
 local WallpaperMotion=false
@@ -907,21 +878,42 @@ local WallpaperGradient=New("UIGradient",{Rotation=0,Color=ColorSequence.new({
     ColorSequenceKeypoint.new(1,RGB(75,45,130))
 }),Transparency=NumberSequence.new(0.25)},WallpaperImage)
 local WallpaperTween=nil
-AddSection(CustomizePage,"WALLPAPER E ANIMAÇÕES",3)
+AddSection(CustomizePage,"WALLPAPERS DE ANIME",3)
 local wp=AddStack(CustomizePage,4)
-local WallpaperLabel=Txt(wp,{Size=U2(1,0,0,24),Text="Fundo: padrão do CLOUD X",TextSize=11,Font=G,TextXAlignment=LEFT},"Text")
-AddButton(wp,"🖼  Próximo wallpaper de anime",function()
-    WallpaperIndex=WallpaperIndex%#WallpaperChoices+1
-    local choice=WallpaperChoices[WallpaperIndex]
-    WallpaperImage.Image=choice[2]
-    WallpaperImage.ImageTransparency=0.80
-    WallpaperLabel.Text="Fundo: "..choice[1]
-    Notify("Wallpaper: "..choice[1])
-end,1)
+local WallpaperLabel=Txt(wp,{Size=U2(1,0,0,24),Text="Escolha um fundo na galeria",TextSize=10,Font=G,TextXAlignment=LEFT},"Text")
+local WallpaperGrid=AddGrid(wp,2,86,1)
+for index,choice in ipairs(WallpaperChoices) do
+    local tile=New("TextButton",{
+        Size=U2(1,0,0,86),Text="",AutoButtonColor=false,
+        BackgroundColor3=Colors.Side,BorderSizePixel=0,LayoutOrder=index
+    },WallpaperGrid)
+    Corner(tile,8)
+    Stroke(tile,"AccentDark",1,0.55)
+    local thumb=New("ImageLabel",{
+        Position=UO(4,4),Size=U2(1,-8,0,55),
+        BackgroundColor3=Colors.Card,BorderSizePixel=0,
+        ScaleType=Enum.ScaleType.Crop,
+        Image="rbxthumb://type=Asset&id="..choice[3].."&w=150&h=100"
+    },tile)
+    Corner(thumb,6)
+    local caption=New("TextLabel",{
+        Position=U2(0,4,1,-24),Size=U2(1,-8,0,20),
+        BackgroundTransparency=1,Text=choice[1].." • "..choice[2],
+        TextColor3=Colors.Text,TextSize=8,Font=GB,
+        TextTruncate=Enum.TextTruncate.AtEnd
+    },tile)
+    tile.Activated:Connect(function()
+        WallpaperIndex=index
+        WallpaperImage.Image="rbxassetid://"..choice[3]
+        WallpaperImage.ImageTransparency=0.80
+        WallpaperLabel.Text="Selecionado: "..choice[1].." • "..choice[2]
+        Notify("Wallpaper aplicado: "..choice[1])
+    end)
+end
 AddButton(wp,"✦  Remover wallpaper",function()
     WallpaperImage.Image=""
     WallpaperIndex=0
-    WallpaperLabel.Text="Fundo: padrão do CLOUD X"
+    WallpaperLabel.Text="Fundo padrão do CLOUD X"
     Notify("Wallpaper removido")
 end,2)
 local MotionButton
@@ -938,7 +930,8 @@ MotionButton=AddButton(wp,"✧  Animação de brilho: desligada",function()
     end
     Notify(WallpaperMotion and "Animação ativada" or "Animação desativada")
 end,3)
-AddSection(CustomizePage,"Opções",5)
+
+AddSection(CustomizePage,"Opções",5)AddSection(CustomizePage,"Opções",5)
 Toggles(AddGrid(CustomizePage,3,40,4),UI,{{"Mostrar FPS","ShowFPS"},{"Notificações","Notify"},{"Arrastar menu","Drag"}})
 AddSection(CustomizePage,"Configuração",5)
 local cf=AddGrid(CustomizePage,3,38,6)
@@ -1555,6 +1548,49 @@ Settings.Fly=false
 Settings.Noclip=false
 StopFly()
 RestoreNoclip()
+local ExitLayer=New("Frame",{
+    Name="CloudXClosing",Size=US(1,1),BackgroundColor3=RGB(8,6,14),
+    BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=200,Active=true
+},ScreenGui)
+local ExitPanel=New("Frame",{
+    AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(260,172),
+    BackgroundColor3=RGB(22,18,31),BorderSizePixel=0,ZIndex=201
+},ExitLayer)
+Corner(ExitPanel,16)
+New("UIStroke",{Color=RGB(145,75,220),Transparency=0.25,Thickness=1.5},ExitPanel)
+New("TextLabel",{
+    Position=UO(0,18),Size=U2(1,0,0,34),BackgroundTransparency=1,
+    Text="CLOUD X",TextColor3=WHITE,TextSize=21,Font=GB,ZIndex=202
+},ExitPanel)
+New("TextLabel",{
+    Position=UO(0,56),Size=U2(1,0,0,22),BackgroundTransparency=1,
+    Text="ENCERRANDO PAINEL...",TextColor3=RGB(185,170,205),
+    TextSize=9,Font=GB,ZIndex=202
+},ExitPanel)
+local ExitTrack=New("Frame",{
+    Position=UO(22,94),Size=U2(1,-44,0,6),
+    BackgroundColor3=RGB(48,39,60),BorderSizePixel=0,ZIndex=202
+},ExitPanel)
+Corner(ExitTrack,5)
+local ExitFill=New("Frame",{
+    Size=U2(0.02,0,1,0),BackgroundColor3=RGB(165,85,255),
+    BorderSizePixel=0,ZIndex=203
+},ExitTrack)
+Corner(ExitFill,5)
+local ExitStatus=New("TextLabel",{
+    Position=UO(0,110),Size=U2(1,0,0,22),BackgroundTransparency=1,
+    Text="Limpando recursos...  0%",TextColor3=RGB(185,170,205),
+    TextSize=9,Font=G,ZIndex=202
+},ExitPanel)
+task.spawn(function()
+    for i=1,100 do
+        if not ExitLayer.Parent then return end
+        ExitFill.Size=U2(i/100,0,1,0)
+        ExitStatus.Text="Finalizando...  "..i.."%"
+        task.wait(0.014)
+    end
+end)
+task.wait(1.55)
 for _,c in ipairs(Connections)do c:Disconnect()end
 table.clear(Connections)
 for p in pairs(ESPObjects)do RemoveESP(p)end
@@ -2755,18 +2791,19 @@ end)
 
 
 if Splash and Splash.Parent then
-    SplashStatus.Text="Tudo pronto!"
-    Tween(SplashFill,0.25,{Size=U2(1,0,1,0)})
-    task.wait(0.28)
-    Tween(SplashPanel,0.25,{BackgroundTransparency=1,Position=US(0.5,0.46)})
+    local remain=math.max(0,3.0-(os.clock()-SplashStart))
+    if remain>0 then task.wait(remain) end
+    SplashStatus.Text="Tudo pronto!  100%"
+    Tween(SplashFill,0.3,{Size=U2(1,0,1,0)})
+    task.wait(0.35)
+    Tween(SplashPanel,0.25,{BackgroundTransparency=1,Position=US(0.5,0.47)})
     Tween(SplashGlow,0.25,{BackgroundTransparency=1})
     for _,obj in ipairs(SplashPanel:GetDescendants()) do
         if obj:IsA("TextLabel") then Tween(obj,0.2,{TextTransparency=1})
         elseif obj:IsA("Frame") then Tween(obj,0.2,{BackgroundTransparency=1})
         elseif obj:IsA("UIStroke") then Tween(obj,0.2,{Transparency=1}) end
     end
-    Tween(Splash,0.25,{BackgroundTransparency=1})
-    task.wait(0.3)
+    task.wait(0.28)
     Splash:Destroy()
 end
 
