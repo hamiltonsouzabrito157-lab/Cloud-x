@@ -52,6 +52,7 @@ if AdminConfig.Maintenance then
     Instance.new("UICorner",panel).CornerRadius=UDim.new(0,14)
     local closeButton=Instance.new("TextButton")
     closeButton.Name="CloseMaintenance"
+    closeButton.ZIndex=20
     closeButton.AnchorPoint=Vector2.new(1,0)
     closeButton.Position=UDim2.new(1,-10,0,10)
     closeButton.Size=UDim2.fromOffset(30,30)
