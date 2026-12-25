@@ -846,9 +846,18 @@ do
     AddSlider(VisualPage,"Espaço do centro",Settings,"CrosshairGap",0,14,1,10)
     for _,refresh in ipairs({RefreshCrosshair}) do OnRefresh(refresh) end
     Connect(CrosshairGui.Destroying,function() end)
+    local lastCrosshairState=""
     Connect(RunService.RenderStepped,function()
         if not CrosshairGui.Parent then return end
-        Holder.Position=US(0.5,0.5)
+        local state=table.concat({
+            tostring(Settings.CustomAimEnabled),tostring(Settings.CrosshairStyle),
+            tostring(Settings.CrosshairColor),tostring(Settings.CrosshairSize),
+            tostring(Settings.CrosshairThickness),tostring(Settings.CrosshairGap)
+        },"|")
+        if state~=lastCrosshairState then
+            lastCrosshairState=state
+            RefreshCrosshair()
+        end
     end)
 end
 
