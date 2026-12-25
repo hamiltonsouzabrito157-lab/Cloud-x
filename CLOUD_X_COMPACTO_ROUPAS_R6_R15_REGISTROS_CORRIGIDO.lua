@@ -15,6 +15,64 @@ local WHITE=Color3.new(1,1,1)
 
 local PlayerGui=LocalPlayer:WaitForChild("PlayerGui")
 
+-- CONTROLE GLOBAL DO CLOUD X (GitHub)
+local AdminConfig={Maintenance=false,Message="Cloud X temporariamente em manutenção."}
+do
+    local url="https://raw.githubusercontent.com/hamiltonsouzabrito157-lab/Cloud-x/main/CONFIG_CLOUD_X.json?ts="..tostring(os.time())
+    local ok,raw=pcall(function() return game:HttpGet(url) end)
+    if ok and type(raw)=="string" then
+        local decodedOk,data=pcall(function() return HttpService:JSONDecode(raw) end)
+        if decodedOk and type(data)=="table" then
+            AdminConfig.Maintenance=data.maintenance==true
+            if type(data.message)=="string" and data.message~="" then
+                AdminConfig.Message=data.message
+            end
+        end
+    end
+end
+if AdminConfig.Maintenance then
+    local maintenanceGui=Instance.new("ScreenGui")
+    maintenanceGui.Name="CloudXMaintenance"
+    maintenanceGui.ResetOnSpawn=false
+    maintenanceGui.IgnoreGuiInset=true
+    maintenanceGui.DisplayOrder=10000
+    maintenanceGui.Parent=PlayerGui
+    local bg=Instance.new("Frame")
+    bg.Size=UDim2.fromScale(1,1)
+    bg.BackgroundColor3=Color3.fromRGB(8,6,14)
+    bg.BorderSizePixel=0
+    bg.Parent=maintenanceGui
+    local panel=Instance.new("Frame")
+    panel.AnchorPoint=Vector2.new(0.5,0.5)
+    panel.Position=UDim2.fromScale(0.5,0.5)
+    panel.Size=UDim2.fromOffset(290,150)
+    panel.BackgroundColor3=Color3.fromRGB(25,19,35)
+    panel.BorderSizePixel=0
+    panel.Parent=bg
+    Instance.new("UICorner",panel).CornerRadius=UDim.new(0,14)
+    local title=Instance.new("TextLabel")
+    title.BackgroundTransparency=1
+    title.Position=UDim2.fromOffset(12,18)
+    title.Size=UDim2.new(1,-24,0,30)
+    title.Font=Enum.Font.GothamBold
+    title.Text="CLOUD X"
+    title.TextColor3=Color3.fromRGB(190,115,255)
+    title.TextSize=22
+    title.Parent=panel
+    local message=Instance.new("TextLabel")
+    message.BackgroundTransparency=1
+    message.Position=UDim2.fromOffset(18,58)
+    message.Size=UDim2.new(1,-36,0,65)
+    message.Font=Enum.Font.Gotham
+    message.Text=AdminConfig.Message
+    message.TextWrapped=true
+    message.TextColor3=Color3.fromRGB(235,230,245)
+    message.TextSize=13
+    message.Parent=panel
+    warn("[CLOUD X] Bloqueado pelo administrador: modo manutenção.")
+    return
+end
+
 local Settings={
 ESP=false,Boxes=false,Lines=false,Names=false,Chams=false,
 HealthESP=false,SkeletonESP=false,ChinHat=false,ChinHatRGB=true,ChinHatColor="Roxo",ChinHatSize=1,ChinHatHeight=2.5,ChinHatTransparency=0,ChinHatThickness=1.5,HealthPos="Cima",
