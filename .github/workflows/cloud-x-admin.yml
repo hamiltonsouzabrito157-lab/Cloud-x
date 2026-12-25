@@ -13,6 +13,16 @@ on:
         required: true
         type: string
         default: "Cloud X temporariamente em manutenção."
+      key_required:
+        description: "Exigir uma key válida?"
+        required: true
+        type: boolean
+        default: false
+      keys:
+        description: "Keys válidas (uma por linha; usadas quando a exigência estiver ativada)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -28,12 +38,17 @@ jobs:
         env:
           MAINTENANCE: ${{ inputs.maintenance }}
           MAINTENANCE_MESSAGE: ${{ inputs.message }}
+          KEY_REQUIRED: ${{ inputs.key_required }}
+          KEYS_TEXT: ${{ inputs.keys }}
         run: |
           python - <<'PY'
           import json, os
+          keys = [line.strip() for line in os.environ.get("KEYS_TEXT", "").splitlines() if line.strip()]
           config = {
               "maintenance": os.environ["MAINTENANCE"].lower() == "true",
-              "message": os.environ["MAINTENANCE_MESSAGE"]
+              "message": os.environ["MAINTENANCE_MESSAGE"],
+              "key_required": os.environ.get("KEY_REQUIRED", "false").lower() == "true",
+              "keys": keys
           }
           with open("CONFIG_CLOUD_X.json", "w", encoding="utf-8") as f:
               json.dump(config, f, ensure_ascii=False, indent=2)
