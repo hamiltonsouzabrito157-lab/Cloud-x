@@ -2155,6 +2155,7 @@ Toggles(AddGrid(VisualPage,3,40,11),Settings,{
 {"Ativar Radar","Radar"}
 })
 
+;(function()
 local Radar=New("Frame",{
 Name="CloudX_Radar",
 AnchorPoint=V2(1,0),
@@ -2238,6 +2239,9 @@ RadarDots[p]=nil
 end
 end
 end
+Connect(RunService.RenderStepped,UpdateRadar)
+ScreenGui.Destroying:Connect(ClearRadar)
+end)() -- fim do escopo isolado do radar
 
 -- CLOUD X - ESCOPO JOGADOR/EMOTES/ROUPAS
 ;(function()
@@ -2981,8 +2985,6 @@ end)
 Connect(RunService.RenderStepped,function()
 if not ScreenGui.Parent then return end
 
-UpdateRadar()
-
 if Spectating then
 if not SelectedPlayer or not SelectedPlayer.Parent then
 StopSpectate()
@@ -2999,7 +3001,6 @@ end)
 -- LIMPEZA
 ScreenGui.Destroying:Connect(function()
 StopSpectate()
-ClearRadar()
 end)
 
 
