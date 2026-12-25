@@ -92,7 +92,7 @@ if AdminConfig.Maintenance then
 end
 
 -- TELA DE ACESSO CLOUD X (controle pelo CONFIG_CLOUD_X.json)
-local KeyConfig={Required=false,Hashes={}}
+local KeyConfig={Required=false,Hashes={},Entries={}}
 do
     local ok,raw=pcall(function()
         return game:HttpGet("https://raw.githubusercontent.com/hamiltonsouzabrito157-lab/Cloud-x/main/CONFIG_CLOUD_X.json?keyts="..tostring(os.time()))
@@ -102,6 +102,13 @@ do
         if decodedOk and type(data)=="table" then
             KeyConfig.Required=data.key_required==true
             if type(data.key_hashes)=="table" then KeyConfig.Hashes=data.key_hashes end
+            if type(data.key_entries)=="table" then
+                KeyConfig.Entries=data.key_entries
+            else
+                for _,legacyHash in ipairs(KeyConfig.Hashes) do
+                    table.insert(KeyConfig.Entries,{sha256=legacyHash})
+                end
+            end
         end
     end
 end
@@ -240,8 +247,11 @@ do
                 status.Text="Seu executor não oferece suporte a SHA-256."
                 return
             end
-            for _,validHash in ipairs(KeyConfig.Hashes) do
-                if type(validHash)=="string" and enteredHash==string.lower(validHash) then
+            for _,entry in ipairs(KeyConfig.Entries) do
+                local validHash=type(entry)=="table" and entry.sha256 or entry
+                local expiresAt=type(entry)=="table" and tonumber(entry.expires_at) or nil
+                local notExpired=(not expiresAt) or os.time()<expiresAt
+                if type(validHash)=="string" and enteredHash==string.lower(validHash) and notExpired then
                     granted=true
                     break
                 end
