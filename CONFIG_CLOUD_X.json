@@ -2,5 +2,7 @@
   "maintenance": true,
   "message": "Cloud X temporariamente em manutenção.",
   "key_required": false,
-  "key_hashes": []
+  "key_hashes": [
+    "c008ac0c55acef5886de933c6974f1c8c66536ee91d27ff5e9c5a9a6058e9d90"
+  ]
 }
