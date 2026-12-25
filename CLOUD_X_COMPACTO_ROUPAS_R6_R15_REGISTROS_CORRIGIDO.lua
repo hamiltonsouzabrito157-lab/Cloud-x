@@ -674,6 +674,83 @@ slider("Transparência","ChinHatTransparency",0,1,0.05,5)
 slider("Espessura das linhas","ChinHatThickness",0.5,4,0.5,6)
 end)
 
+-- ESP EXCLUSIVA PARA NPCS
+Settings.NPCESP=Settings.NPCESP==true
+Settings.NPCESPNames=Settings.NPCESPNames~=false
+Settings.NPCESPHighlight=Settings.NPCESPHighlight~=false
+Settings.NPCESPMaxDistance=Settings.NPCESPMaxDistance or 1500
+AddSection(VisualPage,"ESP - NPCs",3)
+local NPCStack=AddStack(VisualPage,4)
+AddToggle(NPCStack,"Ativar ESP de NPCs",Settings,"NPCESP",1)
+AddToggle(NPCStack,"Mostrar nomes e distância",Settings,"NPCESPNames",2)
+AddToggle(NPCStack,"Destacar NPCs",Settings,"NPCESPHighlight",3)
+AddSlider(NPCStack,"Distância máxima",Settings,"NPCESPMaxDistance",100,3000,50,4)
+
+do
+    local NPCMarks={}
+    local scanClock=0
+    local function ClearNPC(model)
+        local mark=NPCMarks[model]
+        if not mark then return end
+        if mark.Highlight then mark.Highlight:Destroy() end
+        if mark.Billboard then mark.Billboard:Destroy() end
+        NPCMarks[model]=nil
+    end
+    local function ScanNPCs()
+        local now=workspace:GetDescendants()
+        local seen={}
+        local origin=Camera.CFrame.Position
+        for _,obj in ipairs(now) do
+            if obj:IsA("Model") and not Players:GetPlayerFromCharacter(obj) then
+                local hum=obj:FindFirstChildOfClass("Humanoid")
+                local root=obj:FindFirstChild("HumanoidRootPart") or obj:FindFirstChild("Torso") or obj:FindFirstChild("UpperTorso")
+                if hum and root and root:IsA("BasePart") and hum.Health>0 then
+                    local distance=(origin-root.Position).Magnitude
+                    if distance<=Settings.NPCESPMaxDistance then
+                        seen[obj]=true
+                        local mark=NPCMarks[obj]
+                        if not mark then
+                            local hi=New("Highlight",{Name="CloudX_NPC_Highlight",Adornee=obj,FillColor=RGB(175,95,255),OutlineColor=RGB(220,190,255),FillTransparency=0.72,OutlineTransparency=0.05,Enabled=false},ScreenGui)
+                            local bb=New("BillboardGui",{Name="CloudX_NPC_Name",Adornee=root,Size=UO(170,30),StudsOffset=Vector3.new(0,3.2,0),AlwaysOnTop=true,Enabled=false},ScreenGui)
+                            local label=New("TextLabel",{Size=US(1,1),BackgroundTransparency=1,TextColor3=RGB(225,205,255),TextStrokeTransparency=0.15,TextSize=12,Font=GB,Text="NPC"},bb)
+                            mark={Highlight=hi,Billboard=bb,Label=label}
+                            NPCMarks[obj]=mark
+                        end
+                        mark.Highlight.Adornee=obj
+                        mark.Highlight.Enabled=Settings.NPCESP and Settings.NPCESPHighlight
+                        mark.Billboard.Adornee=root
+                        mark.Billboard.Enabled=Settings.NPCESP and Settings.NPCESPNames
+                        mark.Label.Text=obj.Name.."  ["..math.floor(distance).." studs]"
+                    end
+                end
+            end
+        end
+        for model in pairs(NPCMarks) do
+            if not seen[model] or not model.Parent then ClearNPC(model) end
+        end
+    end
+    Connect(RunService.Heartbeat,function(dt)
+        scanClock=scanClock+dt
+        if scanClock<0.35 then return end
+        scanClock=0
+        if not ScreenGui.Parent then return end
+        if not Settings.NPCESP then
+            for model in pairs(NPCMarks) do
+                local mark=NPCMarks[model]
+                if mark then
+                    mark.Highlight.Enabled=false
+                    mark.Billboard.Enabled=false
+                end
+            end
+            return
+        end
+        ScanNPCs()
+    end)
+    Connect(ScreenGui.Destroying,function()
+        for model in pairs(NPCMarks) do ClearNPC(model) end
+    end)
+end
+
 AddSection(VisualPage,"Alertas",3)
 Toggles(AddGrid(VisualPage,3,40,4),Settings,{{"Alerta atrás","BackAlert"}})
 
