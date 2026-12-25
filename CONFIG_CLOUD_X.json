@@ -1,4 +1,6 @@
 {
   "maintenance": true,
-  "message": "Cloud X temporariamente em manutenção."
+  "message": "Cloud X temporariamente em manutenção.",
+  "key_required": false,
+  "keys": []
 }
