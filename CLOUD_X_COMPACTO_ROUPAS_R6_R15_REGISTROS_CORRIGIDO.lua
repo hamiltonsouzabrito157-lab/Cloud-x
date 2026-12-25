@@ -26,6 +26,7 @@ ChamsColor="Roxo",ChamsTransparency=0.65,
 HealthWidth=4,
 SkeletonColor="Roxo",SkeletonThickness=2,
 BackAlert=false,ShowFOV=false,FOV=120,
+CustomAimEnabled=false,CrosshairStyle="Cruz",CrosshairColor="Roxo",CrosshairSize=12,CrosshairThickness=2,CrosshairGap=4,
 AimAssist=false,AimPart="Head",AimSmooth=0.18,AimPriority="Mira",
 PredictionEnabled=false,PredictionTime=0.15,IgnoreDead=true,IgnoreTeam=false,
 Fly=false,Noclip=false,FlySpeed=50
@@ -776,6 +777,80 @@ end
 
 AddSection(VisualPage,"Alertas",2)
 Toggles(AddGrid(VisualPage,3,40,3),Settings,{{"Alerta atrás","BackAlert"}})
+
+-- MIRA PERSONALIZADA (APENAS VISUAL)
+do
+    local CrosshairGui=New("ScreenGui",{
+        Name="CloudX_CustomCrosshair",ResetOnSpawn=false,
+        IgnoreGuiInset=true,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,
+        DisplayOrder=998
+    },PlayerGui)
+    local Holder=New("Frame",{
+        Name="Crosshair",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),
+        Size=UO(1,1),BackgroundTransparency=1
+    },CrosshairGui)
+    local function Part(name)
+        return New("Frame",{
+            Name=name,AnchorPoint=V2(0.5,0.5),BackgroundColor3=Colors.Accent,
+            BorderSizePixel=0,Visible=false
+        },Holder)
+    end
+    local Top,Bottom,Left,Right=Part("Top"),Part("Bottom"),Part("Left"),Part("Right")
+    local Dot=Part("Dot")
+    Dot.Size=UO(5,5)
+    Corner(Dot,10)
+    local Circle=New("Frame",{
+        Name="Circle",AnchorPoint=V2(0.5,0.5),BackgroundTransparency=1,
+        BorderSizePixel=0,Visible=false
+    },Holder)
+    Corner(Circle,100)
+    local CircleStroke=New("UIStroke",{
+        Color=Colors.Accent,Thickness=2,Transparency=0
+    },Circle)
+    local function RefreshCrosshair()
+        local enabled=Settings.CustomAimEnabled
+        local style=Settings.CrosshairStyle
+        local size=Settings.CrosshairSize
+        local thick=Settings.CrosshairThickness
+        local gap=Settings.CrosshairGap
+        local color=ESPColor(Settings.CrosshairColor)
+        Holder.Visible=enabled
+        for _,p in ipairs({Top,Bottom,Left,Right,Dot}) do p.BackgroundColor3=color end
+        CircleStroke.Color=color
+        local vertical=style=="Cruz" or style=="Cruz + Ponto"
+        local horizontal=vertical
+        Top.Visible=enabled and vertical
+        Bottom.Visible=enabled and vertical
+        Left.Visible=enabled and horizontal
+        Right.Visible=enabled and horizontal
+        Top.Size=UO(thick,size)
+        Bottom.Size=UO(thick,size)
+        Left.Size=UO(size,thick)
+        Right.Size=UO(size,thick)
+        Top.Position=U2(0.5,0,0.5,-gap-size/2)
+        Bottom.Position=U2(0.5,0,0.5,gap+size/2)
+        Left.Position=U2(0.5,-gap-size/2,0.5,0)
+        Right.Position=U2(0.5,gap+size/2,0.5,0)
+        Dot.Visible=enabled and (style=="Ponto" or style=="Cruz + Ponto")
+        Dot.Size=UO(math.max(3,thick+1),math.max(3,thick+1))
+        Dot.Position=US(0.5,0.5)
+        Circle.Visible=enabled and style=="Círculo"
+        Circle.Size=UO(size*2,size*2)
+    end
+    AddSection(VisualPage,"MIRA PERSONALIZADA",4)
+    AddToggle(VisualPage,"Ativar mira na tela",Settings,"CustomAimEnabled",5)
+    AddList(VisualPage,"Formato",Settings,"CrosshairStyle",{"Cruz","Ponto","Círculo","Cruz + Ponto"},nil,6)
+    AddList(VisualPage,"Cor",Settings,"CrosshairColor",ESPColorNames,nil,7)
+    AddSlider(VisualPage,"Tamanho",Settings,"CrosshairSize",4,30,1,8)
+    AddSlider(VisualPage,"Espessura",Settings,"CrosshairThickness",1,6,1,9)
+    AddSlider(VisualPage,"Espaço do centro",Settings,"CrosshairGap",0,14,1,10)
+    for _,refresh in ipairs({RefreshCrosshair}) do OnRefresh(refresh) end
+    Connect(CrosshairGui.Destroying,function() end)
+    Connect(RunService.RenderStepped,function()
+        if not CrosshairGui.Parent then return end
+        Holder.Position=US(0.5,0.5)
+    end)
+end
 
 -- MOVIMENTO
 AddSection(MovementPage,"Funções",1)
