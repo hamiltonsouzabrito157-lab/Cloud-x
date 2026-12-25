@@ -92,7 +92,7 @@ if AdminConfig.Maintenance then
 end
 
 -- TELA DE ACESSO CLOUD X (controle pelo CONFIG_CLOUD_X.json)
-local KeyConfig={Required=false,Keys={}}
+local KeyConfig={Required=false,Hashes={}}
 do
     local ok,raw=pcall(function()
         return game:HttpGet("https://raw.githubusercontent.com/hamiltonsouzabrito157-lab/Cloud-x/main/CONFIG_CLOUD_X.json?keyts="..tostring(os.time()))
@@ -101,9 +101,24 @@ do
         local decodedOk,data=pcall(function() return HttpService:JSONDecode(raw) end)
         if decodedOk and type(data)=="table" then
             KeyConfig.Required=data.key_required==true
-            if type(data.keys)=="table" then KeyConfig.Keys=data.keys end
+            if type(data.key_hashes)=="table" then KeyConfig.Hashes=data.key_hashes end
         end
     end
+end
+
+local function CloudXHash(value)
+    local cryptoLib=nil
+    if type(crypt)=="table" then
+        cryptoLib=crypt
+    elseif type(syn)=="table" and type(syn.crypt)=="table" then
+        cryptoLib=syn.crypt
+    end
+    if not cryptoLib or type(cryptoLib.hash)~="function" then return nil end
+    local ok,digest=pcall(cryptoLib.hash,value,"sha256")
+    if ok and type(digest)=="string" then
+        return string.lower(digest)
+    end
+    return nil
 end
 
 do
@@ -220,8 +235,13 @@ do
         if not KeyConfig.Required then
             granted=true
         else
-            for _,validKey in ipairs(KeyConfig.Keys) do
-                if type(validKey)=="string" and entered==validKey then
+            local enteredHash=CloudXHash(entered)
+            if not enteredHash then
+                status.Text="Seu executor não oferece suporte a SHA-256."
+                return
+            end
+            for _,validHash in ipairs(KeyConfig.Hashes) do
+                if type(validHash)=="string" and enteredHash==string.lower(validHash) then
                     granted=true
                     break
                 end
