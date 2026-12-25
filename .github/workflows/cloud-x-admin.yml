@@ -37,7 +37,7 @@ jobs:
           }
           with open("CONFIG_CLOUD_X.json", "w", encoding="utf-8") as f:
               json.dump(config, f, ensure_ascii=False, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
 
       - name: Salvar no GitHub
