@@ -169,7 +169,7 @@ task.spawn(function()
     end
 end)
 
-local Main=New("CanvasGroup",{Name="Main",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(600,380),BorderSizePixel=0},ScreenGui)
+local Main=New("CanvasGroup",{Name="Main",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(600,380),BorderSizePixel=0,Visible=false},ScreenGui)
 Bind(Main,"BackgroundColor3","Window")
 Corner(Main,14)
 Stroke(Main,"AccentDark",1.5,0.2)
@@ -1546,6 +1546,8 @@ local Closing=false
 local function CloseMenu()
 if Closing then return end
 Closing=true
+SaveConfig()
+Main.Visible=false
 Settings.Fly=false
 Settings.Noclip=false
 StopFly()
@@ -2808,6 +2810,8 @@ if Splash and Splash.Parent then
     task.wait(0.28)
     Splash:Destroy()
 end
+LoadConfig()
+Main.Visible=true
 
 print("CLOUD X: Radar e Spectate carregados!")
 end)() -- fim do escopo Jogador/Emotes
