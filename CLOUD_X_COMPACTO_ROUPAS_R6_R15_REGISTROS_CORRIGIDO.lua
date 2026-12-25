@@ -244,8 +244,32 @@ CreateNav("Visual","◉",2)
 CreateNav("Movimento","➤",3)
 CreateNav("Personalizar","✿",4)
 CreateNav("Estilo","✧",5)
+CreateNav("Créditos","▶",6)
 local CombatPage,VisualPage,MovementPage,CustomizePage=CreatePage("Combate"),CreatePage("Visual"),CreatePage("Movimento"),CreatePage("Personalizar")
 local EffectsPage=CreatePage("Estilo")
+local CreditsPage=CreatePage("Créditos")
+
+-- PAINEL DE CRÉDITOS / CANAL DO YOUTUBE
+do
+    local CreditCard=Card("Frame",{Size=U2(1,0,0,158),LayoutOrder=1},CreditsPage)
+    Stroke(CreditCard,"Accent",1.2,0.35)
+    Txt(CreditCard,{Position=UO(16,12),Size=U2(1,-32,0,24),Text="CLOUD X",TextSize=17,Font=GB,TextXAlignment=LEFT},"Text")
+    Txt(CreditCard,{Position=UO(16,42),Size=U2(1,-32,0,20),Text="Desenvolvido por",TextSize=12,Font=G,TextXAlignment=LEFT},"Muted")
+    Txt(CreditCard,{Position=UO(16,64),Size=U2(1,-32,0,24),Text="@cloudx-g4x",TextSize=16,Font=GB,TextXAlignment=LEFT},"Accent")
+    Txt(CreditCard,{Position=UO(16,91),Size=U2(1,-32,0,18),Text="Acompanhe o canal oficial no YouTube.",TextSize=11,Font=G,TextXAlignment=LEFT},"Muted")
+    local YouTubeButton=New("TextButton",{Position=UO(16,116),Size=U2(1,-32,0,32),Text="▶  VISITAR CANAL NO YOUTUBE",TextSize=11,Font=GB,TextColor3=WHITE,AutoButtonColor=false},CreditCard)
+    Bind(YouTubeButton,"BackgroundColor3","Accent")
+    Corner(YouTubeButton,8)
+    YouTubeButton.Activated:Connect(function()
+        local url="https://youtube.com/@cloudx-g4x"
+        local ok=pcall(function()
+            game:GetService("GuiService"):OpenBrowserWindow(url)
+        end)
+        if not ok and setclipboard then
+            pcall(setclipboard,url)
+        end
+    end)
+end
 local function UpdateLayout()
 local v=Camera.ViewportSize
 local w=math.max(300,math.min(600,v.X-20))
