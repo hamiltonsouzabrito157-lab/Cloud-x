@@ -1,6 +1,6 @@
 -- CLOUD X COMPACTO 1/7
 -- Apelidos: U2=UDim2.new UO=fromOffset US=fromScale V2=Vector2.new RGB=Color3.fromRGB G/GB=Gotham/Bold
-print("[CLOUD X BUILD] NO-KEY-ACCESS / MOBILE-SIDEBAR-FIX")
+print("[CLOUD X BUILD] LOADING-SCREEN / NO-KEY-ACCESS")
 print("[CLOUD X DEBUG] 1 - arquivo iniciou")
 local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
@@ -109,6 +109,101 @@ local old=PlayerGui:FindFirstChild("CloudX")
 if old then old:Destroy()end
 end
 local ScreenGui=New("ScreenGui",{Name="CloudX",ResetOnSpawn=false,IgnoreGuiInset=true,ZIndexBehavior=Enum.ZIndexBehavior.Sibling},PlayerGui)
+
+-- CLOUD X: TELA DE ABERTURA
+ScreenGui.DisplayOrder=999
+local Splash=New("Frame",{
+    Name="CloudXLoading",
+    Size=US(1,1),
+    BackgroundColor3=RGB(12,10,19),
+    BorderSizePixel=0,
+    ZIndex=100
+},ScreenGui)
+local SplashGlow=New("Frame",{
+    AnchorPoint=V2(0.5,0.5),
+    Position=US(0.5,0.5),
+    Size=UO(270,270),
+    BackgroundColor3=RGB(100,35,160),
+    BackgroundTransparency=0.82,
+    BorderSizePixel=0,
+    ZIndex=101
+},Splash)
+Corner(SplashGlow,135)
+local SplashPanel=New("Frame",{
+    AnchorPoint=V2(0.5,0.5),
+    Position=US(0.5,0.5),
+    Size=UO(300,210),
+    BackgroundColor3=RGB(22,18,31),
+    BorderSizePixel=0,
+    ZIndex=102
+},Splash)
+Corner(SplashPanel,18)
+local SplashStroke=New("UIStroke",{Color=RGB(145,75,220),Transparency=0.35,Thickness=1.4},SplashPanel)
+local SplashLogo=New("TextLabel",{
+    AnchorPoint=V2(0.5,0),
+    Position=US(0.5,0),
+    Size=UO(74,65),
+    BackgroundTransparency=1,
+    Text="☁",
+    TextColor3=RGB(190,115,255),
+    TextSize=54,
+    Font=GB,
+    ZIndex=103
+},SplashPanel)
+local SplashTitle=New("TextLabel",{
+    Position=UO(0,70),
+    Size=U2(1,0,0,30),
+    BackgroundTransparency=1,
+    Text="CLOUD X",
+    TextColor3=WHITE,
+    TextSize=24,
+    Font=GB,
+    ZIndex=103
+},SplashPanel)
+local SplashSubtitle=New("TextLabel",{
+    Position=UO(0,101),
+    Size=U2(1,0,0,20),
+    BackgroundTransparency=1,
+    Text="PREPARANDO SUA EXPERIÊNCIA",
+    TextColor3=RGB(165,150,185),
+    TextSize=9,
+    Font=GB,
+    ZIndex=103
+},SplashPanel)
+local SplashTrack=New("Frame",{
+    Position=UO(25,145),
+    Size=U2(1,-50,0,5),
+    BackgroundColor3=RGB(48,39,60),
+    BorderSizePixel=0,
+    ZIndex=103
+},SplashPanel)
+Corner(SplashTrack,5)
+local SplashFill=New("Frame",{
+    Size=U2(0.08,0,1,0),
+    BackgroundColor3=RGB(165,85,255),
+    BorderSizePixel=0,
+    ZIndex=104
+},SplashTrack)
+Corner(SplashFill,5)
+local SplashStatus=New("TextLabel",{
+    Position=UO(0,158),
+    Size=U2(1,0,0,22),
+    BackgroundTransparency=1,
+    Text="Carregando funções...",
+    TextColor3=RGB(185,170,205),
+    TextSize=10,
+    Font=G,
+    ZIndex=103
+},SplashPanel)
+task.spawn(function()
+    while Splash.Parent do
+        Tween(SplashFill,0.7,{Size=U2(0.88,0,1,0)})
+        task.wait(0.75)
+        if not Splash.Parent then break end
+        Tween(SplashFill,0.7,{Size=U2(0.12,0,1,0)})
+        task.wait(0.75)
+    end
+end)
 local Main=New("CanvasGroup",{Name="Main",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(600,380),BorderSizePixel=0},ScreenGui)
 Bind(Main,"BackgroundColor3","Window")
 Corner(Main,14)
@@ -2606,6 +2701,23 @@ ScreenGui.Destroying:Connect(function()
 StopSpectate()
 ClearRadar()
 end)
+
+
+if Splash and Splash.Parent then
+    SplashStatus.Text="Tudo pronto!"
+    Tween(SplashFill,0.25,{Size=U2(1,0,1,0)})
+    task.wait(0.28)
+    Tween(SplashPanel,0.25,{BackgroundTransparency=1,Position=US(0.5,0.46)})
+    Tween(SplashGlow,0.25,{BackgroundTransparency=1})
+    for _,obj in ipairs(SplashPanel:GetDescendants()) do
+        if obj:IsA("TextLabel") then Tween(obj,0.2,{TextTransparency=1})
+        elseif obj:IsA("Frame") then Tween(obj,0.2,{BackgroundTransparency=1})
+        elseif obj:IsA("UIStroke") then Tween(obj,0.2,{Transparency=1}) end
+    end
+    Tween(Splash,0.25,{BackgroundTransparency=1})
+    task.wait(0.3)
+    Splash:Destroy()
+end
 
 print("CLOUD X: Radar e Spectate carregados!")
 end)() -- fim do escopo Jogador/Emotes
