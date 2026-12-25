@@ -919,7 +919,7 @@ end
 local ESPDisplay=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,LayoutOrder=1},VisualPage)
 List(ESPDisplay,7)
 local ESPDisplayButton=Card("TextButton",{Size=U2(1,0,0,42),Text="",AutoButtonColor=false,LayoutOrder=1},ESPDisplay)
-local ESPDisplayTitle=Txt(ESPDisplayButton,{Position=UO(12,0),Size=U2(1,-48,1,0),Text="ESP DISPLAY",TextSize=13,Font=GB,TextXAlignment=LEFT},"Text")
+local ESPDisplayTitle=Txt(ESPDisplayButton,{Position=UO(12,0),Size=U2(1,-48,1,0),Text="ESP PLAYERS",TextSize=13,Font=GB,TextXAlignment=LEFT},"Text")
 local ESPDisplayArrow=Txt(ESPDisplayButton,{AnchorPoint=V2(1,0.5),Position=U2(1,-12,0.5,0),Size=UO(24,28),Text="＋",TextSize=18,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
 local ESPDisplayBody=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,Visible=false,LayoutOrder=2},ESPDisplay)
 List(ESPDisplayBody,8)
