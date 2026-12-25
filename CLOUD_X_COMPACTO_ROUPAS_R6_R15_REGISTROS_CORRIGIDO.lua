@@ -169,7 +169,7 @@ task.spawn(function()
     end
 end)
 
-local Main=New("CanvasGroup"local Main=New("CanvasGroup",{Name="Main",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(600,380),BorderSizePixel=0},ScreenGui)
+local Main=New("CanvasGroup",{Name="Main",AnchorPoint=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(600,380),BorderSizePixel=0},ScreenGui)
 Bind(Main,"BackgroundColor3","Window")
 Corner(Main,14)
 Stroke(Main,"AccentDark",1.5,0.2)
