@@ -1,6 +1,6 @@
 -- CLOUD X COMPACTO 1/7
 -- Apelidos: U2=UDim2.new UO=fromOffset US=fromScale V2=Vector2.new RGB=Color3.fromRGB G/GB=Gotham/Bold
-print("[CLOUD X BUILD] LOADING-SCREEN / NO-KEY-ACCESS")
+print("[CLOUD X BUILD] LOADING-SCREEN / KEY-ACCESS")
 print("[CLOUD X DEBUG] 1 - arquivo iniciou")
 local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
@@ -89,6 +89,158 @@ if AdminConfig.Maintenance then
     message.Parent=panel
     warn("[CLOUD X] Bloqueado pelo administrador: modo manutenção.")
     return
+end
+
+-- TELA DE ACESSO CLOUD X (controle pelo CONFIG_CLOUD_X.json)
+local KeyConfig={Required=false,Keys={}}
+do
+    local ok,raw=pcall(function()
+        return game:HttpGet("https://raw.githubusercontent.com/hamiltonsouzabrito157-lab/Cloud-x/main/CONFIG_CLOUD_X.json?keyts="..tostring(os.time()))
+    end)
+    if ok and type(raw)=="string" then
+        local decodedOk,data=pcall(function() return HttpService:JSONDecode(raw) end)
+        if decodedOk and type(data)=="table" then
+            KeyConfig.Required=data.key_required==true
+            if type(data.keys)=="table" then KeyConfig.Keys=data.keys end
+        end
+    end
+end
+
+do
+    local accessGui=Instance.new("ScreenGui")
+    accessGui.Name="CloudXAccess"
+    accessGui.ResetOnSpawn=false
+    accessGui.IgnoreGuiInset=true
+    accessGui.DisplayOrder=10001
+    accessGui.Parent=PlayerGui
+
+    local bg=Instance.new("Frame")
+    bg.Size=UDim2.fromScale(1,1)
+    bg.BackgroundColor3=Color3.fromRGB(8,6,14)
+    bg.BorderSizePixel=0
+    bg.Parent=accessGui
+
+    local panel=Instance.new("Frame")
+    panel.AnchorPoint=Vector2.new(0.5,0.5)
+    panel.Position=UDim2.fromScale(0.5,0.5)
+    panel.Size=UDim2.fromOffset(300,205)
+    panel.BackgroundColor3=Color3.fromRGB(24,18,34)
+    panel.BorderSizePixel=0
+    panel.Parent=bg
+    Instance.new("UICorner",panel).CornerRadius=UDim.new(0,15)
+    local outline=Instance.new("UIStroke")
+    outline.Color=Color3.fromRGB(155,75,235)
+    outline.Thickness=1.5
+    outline.Parent=panel
+
+    local close=Instance.new("TextButton")
+    close.Name="CloseAccess"
+    close.AnchorPoint=Vector2.new(1,0)
+    close.Position=UDim2.new(1,-9,0,9)
+    close.Size=UDim2.fromOffset(30,30)
+    close.BackgroundColor3=Color3.fromRGB(55,40,70)
+    close.BorderSizePixel=0
+    close.Text="×"
+    close.TextColor3=Color3.fromRGB(245,240,255)
+    close.TextSize=22
+    close.Font=Enum.Font.GothamBold
+    close.ZIndex=5
+    close.Parent=panel
+    Instance.new("UICorner",close).CornerRadius=UDim.new(0,8)
+
+    local title=Instance.new("TextLabel")
+    title.BackgroundTransparency=1
+    title.Position=UDim2.fromOffset(15,18)
+    title.Size=UDim2.new(1,-30,0,30)
+    title.Font=Enum.Font.GothamBold
+    title.Text="CLOUD X"
+    title.TextColor3=Color3.fromRGB(190,115,255)
+    title.TextSize=23
+    title.Parent=panel
+
+    local subtitle=Instance.new("TextLabel")
+    subtitle.BackgroundTransparency=1
+    subtitle.Position=UDim2.fromOffset(18,53)
+    subtitle.Size=UDim2.new(1,-36,0,22)
+    subtitle.Font=Enum.Font.Gotham
+    subtitle.Text=KeyConfig.Required and "Digite sua key de acesso" or "Acesso livre • digite qualquer texto"
+    subtitle.TextColor3=Color3.fromRGB(205,195,220)
+    subtitle.TextSize=12
+    subtitle.Parent=panel
+
+    local input=Instance.new("TextBox")
+    input.Position=UDim2.fromOffset(18,88)
+    input.Size=UDim2.new(1,-36,0,38)
+    input.BackgroundColor3=Color3.fromRGB(39,31,51)
+    input.BorderSizePixel=0
+    input.PlaceholderText="Sua key..."
+    input.PlaceholderColor3=Color3.fromRGB(145,130,160)
+    input.Text=""
+    input.ClearTextOnFocus=false
+    input.TextColor3=Color3.fromRGB(245,240,255)
+    input.TextSize=13
+    input.Font=Enum.Font.Gotham
+    input.Parent=panel
+    Instance.new("UICorner",input).CornerRadius=UDim.new(0,8)
+
+    local status=Instance.new("TextLabel")
+    status.BackgroundTransparency=1
+    status.Position=UDim2.fromOffset(18,132)
+    status.Size=UDim2.new(1,-36,0,20)
+    status.Font=Enum.Font.Gotham
+    status.Text=" "
+    status.TextColor3=Color3.fromRGB(245,90,110)
+    status.TextSize=10
+    status.Parent=panel
+
+    local unlock=Instance.new("TextButton")
+    unlock.Position=UDim2.fromOffset(18,158)
+    unlock.Size=UDim2.new(1,-36,0,34)
+    unlock.BackgroundColor3=Color3.fromRGB(145,65,225)
+    unlock.BorderSizePixel=0
+    unlock.Text="DESBLOQUEAR"
+    unlock.TextColor3=Color3.new(1,1,1)
+    unlock.TextSize=12
+    unlock.Font=Enum.Font.GothamBold
+    unlock.Parent=panel
+    Instance.new("UICorner",unlock).CornerRadius=UDim.new(0,8)
+
+    local finished=false
+    local granted=false
+    close.Activated:Connect(function()
+        finished=true
+        accessGui:Destroy()
+    end)
+    unlock.Activated:Connect(function()
+        local entered=string.gsub(input.Text or "", "^%s*(.-)%s*$", "%1")
+        if entered=="" then
+            status.Text="Digite alguma coisa para continuar."
+            return
+        end
+        if not KeyConfig.Required then
+            granted=true
+        else
+            for _,validKey in ipairs(KeyConfig.Keys) do
+                if type(validKey)=="string" and entered==validKey then
+                    granted=true
+                    break
+                end
+            end
+        end
+        if granted then
+            finished=true
+            accessGui:Destroy()
+        else
+            status.Text="Key inválida. Confira e tente novamente."
+            input.Text=""
+        end
+    end)
+
+    repeat task.wait() until finished
+    if not granted then
+        warn("[CLOUD X] Acesso cancelado na tela de key.")
+        return
+    end
 end
 
 local Settings={
