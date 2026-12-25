@@ -632,9 +632,22 @@ AddSlider(a,"Suavidade",Settings,"AimSmooth",0.05,1,0.05,4)
 AddSlider(a,"Antecipação",Settings,"PredictionTime",0,0.5,0.05,5)
 end
 
+-- ESP DISPLAY: PAINEL PRINCIPAL RECOLHÍVEL
+local ESPDisplay=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,LayoutOrder=1},VisualPage)
+List(ESPDisplay,7)
+local ESPDisplayButton=Card("TextButton",{Size=U2(1,0,0,42),Text="",AutoButtonColor=false,LayoutOrder=1},ESPDisplay)
+local ESPDisplayTitle=Txt(ESPDisplayButton,{Position=UO(12,0),Size=U2(1,-48,1,0),Text="ESP DISPLAY",TextSize=13,Font=GB,TextXAlignment=LEFT},"Text")
+local ESPDisplayArrow=Txt(ESPDisplayButton,{AnchorPoint=V2(1,0.5),Position=U2(1,-12,0.5,0),Size=UO(24,28),Text="＋",TextSize=18,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
+local ESPDisplayBody=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,Visible=false,LayoutOrder=2},ESPDisplay)
+List(ESPDisplayBody,8)
+ESPDisplayButton.Activated:Connect(function()
+    ESPDisplayBody.Visible=not ESPDisplayBody.Visible
+    ESPDisplayArrow.Text=ESPDisplayBody.Visible and "−" or "＋"
+end)
+
 -- ESP EXPANSÍVEL
-AddSection(VisualPage,"ESP - CONFIGURAÇÕES INDIVIDUAIS",1)
-local ESPStack=AddStack(VisualPage,2)
+AddSection(ESPDisplayBody,"ESP - CONFIGURAÇÕES INDIVIDUAIS",1)
+local ESPStack=AddStack(ESPDisplayBody,2)
 AddESPOption(ESPStack,"Ativar ESP geral","ESP",1,function(_,slider)
 slider("Distância máxima","ESPMaxDistance",100,3000,50,1)
 end)
@@ -679,8 +692,18 @@ Settings.NPCESP=Settings.NPCESP==true
 Settings.NPCESPNames=Settings.NPCESPNames~=false
 Settings.NPCESPHighlight=Settings.NPCESPHighlight~=false
 Settings.NPCESPMaxDistance=Settings.NPCESPMaxDistance or 1500
-AddSection(VisualPage,"ESP - NPCs",3)
-local NPCStack=AddStack(VisualPage,4)
+-- SUBPAINEL DE NPCs, INDEPENDENTE E RECOLHÍVEL
+local NPCDisplay=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,LayoutOrder=3},ESPDisplayBody)
+List(NPCDisplay,6)
+local NPCDisplayButton=Card("TextButton",{Size=U2(1,0,0,40),Text="",AutoButtonColor=false,LayoutOrder=1},NPCDisplay)
+Txt(NPCDisplayButton,{Position=UO(12,0),Size=U2(1,-48,1,0),Text="ESP - NPCs",TextSize=12,Font=GB,TextXAlignment=LEFT},"Text")
+local NPCDisplayArrow=Txt(NPCDisplayButton,{AnchorPoint=V2(1,0.5),Position=U2(1,-12,0.5,0),Size=UO(24,28),Text="＋",TextSize=18,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
+local NPCStack=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,Visible=false,LayoutOrder=2},NPCDisplay)
+List(NPCStack,6)
+NPCDisplayButton.Activated:Connect(function()
+    NPCStack.Visible=not NPCStack.Visible
+    NPCDisplayArrow.Text=NPCStack.Visible and "−" or "＋"
+end)
 AddToggle(NPCStack,"Ativar ESP de NPCs",Settings,"NPCESP",1)
 AddToggle(NPCStack,"Mostrar nomes e distância",Settings,"NPCESPNames",2)
 AddToggle(NPCStack,"Destacar NPCs",Settings,"NPCESPHighlight",3)
@@ -751,8 +774,8 @@ do
     end)
 end
 
-AddSection(VisualPage,"Alertas",3)
-Toggles(AddGrid(VisualPage,3,40,4),Settings,{{"Alerta atrás","BackAlert"}})
+AddSection(VisualPage,"Alertas",2)
+Toggles(AddGrid(VisualPage,3,40,3),Settings,{{"Alerta atrás","BackAlert"}})
 
 -- MOVIMENTO
 AddSection(MovementPage,"Funções",1)
