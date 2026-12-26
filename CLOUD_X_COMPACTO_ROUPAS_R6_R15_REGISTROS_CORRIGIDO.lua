@@ -2612,6 +2612,74 @@ local SpectateButtons=AddGrid(PlayerPage,2,40,5)
 AddButton(SpectateButtons,"▶  Espectar",StartSpectate,1)
 AddButton(SpectateButtons,"■  Parar",StopSpectate,2)
 
+-- CLOUD X: SCANNER DE INDICADORES DE ANTI-CHEAT (DIAGNÓSTICO LOCAL)
+-- Observa apenas objetos visíveis ao cliente; não desativa nem contorna proteções.
+AddSection(PlayerPage,"ANTI-CHEAT SCANNER",6)
+local AntiCheatScanLabel=Txt(PlayerPage,{
+    Size=U2(1,0,0,58),
+    Text="Aguardando verificação...\nO scanner procura nomes indicativos em objetos visíveis ao cliente.",
+    TextSize=11,
+    Font=G,
+    TextXAlignment=LEFT,
+    TextYAlignment=Enum.TextYAlignment.Top,
+    TextWrapped=true,
+    LayoutOrder=7
+},"Muted")
+local AntiCheatScanBusy=false
+local function RunAntiCheatScan()
+    if AntiCheatScanBusy then return end
+    AntiCheatScanBusy=true
+    AntiCheatScanLabel.Text="Verificando objetos visíveis ao cliente..."
+    task.spawn(function()
+        local roots={LocalPlayer}
+        local okRF,rf=pcall(function() return game:GetService("ReplicatedFirst") end)
+        local okRS,rs=pcall(function() return game:GetService("ReplicatedStorage") end)
+        if okRF and rf then table.insert(roots,rf) end
+        if okRS and rs then table.insert(roots,rs) end
+        local terms={"anticheat","anti-cheat","anti_cheat","sentinel","byfron","hyperion","acclient","acsystem","securitycheck","exploitdetector"}
+        local found={}
+        local seen={}
+        local scanned=0
+        for _,root in ipairs(roots) do
+            local ok,items=pcall(function() return root:GetDescendants() end)
+            if ok and type(items)=="table" then
+                for _,obj in ipairs(items) do
+                    scanned=scanned+1
+                    if obj:IsA("LocalScript") or obj:IsA("ModuleScript") or obj:IsA("RemoteEvent") or obj:IsA("RemoteFunction") then
+                        local lower=string.lower(obj.Name)
+                        for _,term in ipairs(terms) do
+                            if string.find(lower,term,1,true) then
+                                local fullName=obj:GetFullName()
+                                if not seen[fullName] then
+                                    seen[fullName]=true
+                                    table.insert(found,fullName)
+                                end
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(found)
+        if #found>0 then
+            local lines={}
+            for i=1,math.min(#found,5) do
+                table.insert(lines,"• "..found[i])
+            end
+            if #found>5 then table.insert(lines,"• +"..tostring(#found-5).." outro(s)") end
+            AntiCheatScanLabel.Text="Possíveis indicadores encontrados ("..tostring(#found).."):\n"..table.concat(lines,"\n").."\nNomes são indícios, não confirmação do Anti-Cheat."
+        else
+            AntiCheatScanLabel.Text="Nenhum indicador reconhecido nos objetos visíveis ao cliente. Anti-Cheats exclusivos do servidor não podem ser identificados daqui. Itens verificados: "..tostring(scanned)
+        end
+        AntiCheatScanBusy=false
+    end)
+end
+AddButton(PlayerPage,"⌕  Verificar Anti-Cheat",RunAntiCheatScan,8)
+task.delay(2,function()
+    if ScreenGui and ScreenGui.Parent then RunAntiCheatScan() end
+end)
+
 -- SISTEMA GAZE EMOTES INTEGRADO AO CLOUD X / ABA JOGADOR
 ;(function()
 -- Port dos recursos principais: catálogo, busca, salvos/favoritos, IDs personalizados,
