@@ -1,5 +1,5 @@
 {
-  "maintenance": true,
+  "maintenance": false,
   "message": "Cloud X temporariamente em manutenção.",
   "key_required": false,
   "key_hashes": [
