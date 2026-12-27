@@ -1808,7 +1808,12 @@ local function UpdateBackArrowESP()
     for _,entry in ipairs(leftList) do visible[entry.Player]=true end
     for _,entry in ipairs(rightList) do visible[entry.Player]=true end
     for player,marker in pairs(BackArrowMarkers) do
-        if not visible[player] or not player.Parent then marker.Frame.Visible=false end
+        if not player.Parent then
+            marker.Frame:Destroy()
+            BackArrowMarkers[player]=nil
+        elseif not visible[player] then
+            marker.Frame.Visible=false
+        end
     end
     drawList(leftList,"left")
     drawList(rightList,"right")
