@@ -283,7 +283,7 @@ NameColor="Branco",NameSize=13,
 ChamsColor="Roxo",ChamsTransparency=0.65,
 HealthWidth=4,
 SkeletonColor="Roxo",SkeletonThickness=2,
-BackAlert=false,BackArrowESP=false,ShowFOV=false,FOV=120,
+BackAlert=false,BackArrowESP=false,BackArrowMaxDistance=1500,ShowFOV=false,FOV=120,
 CustomAimEnabled=false,CrosshairStyle="Cruz",CrosshairColor="Roxo",CrosshairSize=12,CrosshairThickness=2,CrosshairGap=4,
 AimAssist=false,AimPart="Head",AimSmooth=0.18,AimPriority="Mira",
 PredictionEnabled=false,PredictionTime=0.15,IgnoreDead=true,IgnoreTeam=false,
@@ -1059,6 +1059,7 @@ end
 
 AddSection(VisualPage,"Alertas",2)
 Toggles(AddGrid(VisualPage,2,40,3),Settings,{{"Alerta clássico","BackAlert"},{"Alerta direcional","BackArrowESP"}})
+AddSlider(VisualPage,"Distância do alerta direcional",Settings,"BackArrowMaxDistance",0,3000,50,4)
 
 -- MIRA PERSONALIZADA (APENAS VISUAL)
 do
@@ -1758,7 +1759,7 @@ Connections.UpdateBackArrowESP=function()
             if root and humanoid then
                 local offset=root.Position-cameraCF.Position
                 local distance=offset.Magnitude
-                if distance<=(Settings.ESPMaxDistance or 1500) and distance>0 then
+                if distance<=(Settings.BackArrowMaxDistance or 1500) and distance>0 then
                     local localDir=cameraCF:VectorToObjectSpace(offset.Unit)
                     local angle=math.atan2(localDir.X,-localDir.Z)
                     local dx,dy=math.sin(angle),-math.cos(angle)
