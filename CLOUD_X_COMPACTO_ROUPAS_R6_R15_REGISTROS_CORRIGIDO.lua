@@ -578,7 +578,7 @@ local r=Card("Frame",{Size=U2(1,0,0,h),LayoutOrder=o or 0},par)
 Txt(r,{Position=top and UO(12,8) or UO(12,0),Size=top and U2(1,-24,0,18) or U2(0.5,-12,1,0),Text=t,TextSize=12,Font=G,TextXAlignment=LEFT},"Text")
 return r
 end
-local FunctionHelp={
+Connections.FunctionHelp={
 AimAssist="Assistência de mira: orienta a câmera conforme as opções configuradas. A prévia é apenas demonstrativa.",
 PredictionEnabled="Antecipação: estima a posição futura do alvo usando o tempo configurado.",
 IgnoreDead="Ignora personagens sem vida.",
@@ -599,8 +599,8 @@ BackAlert="Mostra um aviso quando há jogador atrás de você.",
 BackArrowESP="Mostra um indicador direcional para jogadores fora do campo de visão.",
 CustomAimEnabled="Ativa uma mira personalizada apenas visual, no centro da tela."
 }
-local function ShowFunctionHelp(title,key)
-    Notify(title..": "..(FunctionHelp[key] or "Informações sobre esta função."))
+Connections.ShowFunctionHelp=function(title,key)
+    Notify(title..": "..(Connections.FunctionHelp[key] or "Informações sobre esta função."))
 end
 
 local function AddToggle(par,t,tbl,key,o)
@@ -608,7 +608,7 @@ local c=Card("TextButton",{Size=U2(1,0,0,40),Text="",AutoButtonColor=false,Layou
 Txt(c,{Position=UO(10,0),Size=U2(1,-78,1,0),Text=t,TextSize=12,Font=G,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd},"Text")
 local info=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-46,0.5,0),Size=UO(20,22),Text="ⓘ",TextSize=15,Font=GB,BackgroundTransparency=1,AutoButtonColor=false},c)
 Bind(info,"TextColor3","Muted")
-info.Activated:Connect(function() ShowFunctionHelp(t,key) end)
+info.Activated:Connect(function() Connections.ShowFunctionHelp(t,key) end)
 local sw=New("Frame",{AnchorPoint=V2(1,0.5),Position=U2(1,-8,0.5,0),Size=UO(32,18),BorderSizePixel=0},c)
 Corner(sw,9)
 local kn=New("Frame",{AnchorPoint=V2(0,0.5),Size=UO(14,14),BackgroundColor3=WHITE,BorderSizePixel=0},sw)
@@ -747,7 +747,7 @@ local head=Card("Frame",{Size=U2(1,0,0,42)},wrap)
 local name=Txt(head,{Position=UO(11,0),Size=U2(1,-132,1,0),Text=title,TextSize=12,Font=GB,TextXAlignment=LEFT},"Text")
 local info=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-78,0.5,0),Size=UO(20,24),Text="ⓘ",TextSize=15,Font=GB,BackgroundTransparency=1,AutoButtonColor=false},head)
 Bind(info,"TextColor3","Muted")
-info.Activated:Connect(function() ShowFunctionHelp(title,key) end)
+info.Activated:Connect(function() Connections.ShowFunctionHelp(title,key) end)
 local switch=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-43,0.5,0),Size=UO(32,20),Text="",AutoButtonColor=false,BorderSizePixel=0},head)
 Corner(switch,10)
 local knob=New("Frame",{AnchorPoint=V2(0,0.5),Position=U2(0,3,0.5,0),Size=UO(14,14),BackgroundColor3=WHITE,BorderSizePixel=0},switch)
