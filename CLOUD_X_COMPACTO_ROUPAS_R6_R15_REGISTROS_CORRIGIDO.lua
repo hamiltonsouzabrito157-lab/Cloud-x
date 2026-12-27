@@ -1732,16 +1732,16 @@ Connect(Players.PlayerAdded,CreateESP)
 Connect(Players.PlayerRemoving,function(p)
 RemoveESP(p)
 RemoveChinHat(p)
-local marker=BackArrowMarkers and BackArrowMarkers[p]
+local marker=Connections.BackArrowMarkers and Connections.BackArrowMarkers[p]
 if marker and marker.Root then marker.Root:Destroy() end
-if BackArrowMarkers then BackArrowMarkers[p]=nil end
+if Connections.BackArrowMarkers then Connections.BackArrowMarkers[p]=nil end
 end)-- CLOUD X COMPACTO 6/7
-local BackArrowMarkers={}
+Connections.BackArrowMarkers={}
 
-local function UpdateBackArrowESP()
+Connections.UpdateBackArrowESP=function()
     local camera=workspace.CurrentCamera
     if not Settings.BackArrowESP or not camera or not ScreenGui.Parent then
-        for _,marker in pairs(BackArrowMarkers) do marker.Root.Visible=false end
+        for _,marker in pairs(Connections.BackArrowMarkers) do marker.Root.Visible=false end
         return
     end
     local viewport=camera.ViewportSize
@@ -1764,7 +1764,7 @@ local function UpdateBackArrowESP()
                     local dx,dy=math.sin(angle),-math.cos(angle)
                     local edgeScale=1/math.max(math.abs(dx)/radiusX,math.abs(dy)/radiusY,0.001)
                     local px,py=center.X+dx*edgeScale,center.Y+dy*edgeScale
-                    local marker=BackArrowMarkers[player]
+                    local marker=Connections.BackArrowMarkers[player]
                     if not marker then
                         local rootFrame=New("Frame",{
                             Name="CloudX_Directional_"..tostring(player.UserId),
@@ -1800,7 +1800,7 @@ local function UpdateBackArrowESP()
                             TextYAlignment=Enum.TextYAlignment.Center,ZIndex=48
                         },rootFrame)
                         marker={Root=rootFrame,Name=name,Health=healthFill,Arrow=arrow}
-                        BackArrowMarkers[player]=marker
+                        Connections.BackArrowMarkers[player]=marker
                     end
                     marker.Name.Text=player.Name
                     local healthRatio=math.clamp(humanoid.Health/math.max(humanoid.MaxHealth,1),0,1)
@@ -1817,10 +1817,10 @@ local function UpdateBackArrowESP()
             end
         end
     end
-    for player,marker in pairs(BackArrowMarkers) do
+    for player,marker in pairs(Connections.BackArrowMarkers) do
         if not player.Parent then
             marker.Root:Destroy()
-            BackArrowMarkers[player]=nil
+            Connections.BackArrowMarkers[player]=nil
         elseif not visible[player] then
             marker.Root.Visible=false
         end
@@ -2062,7 +2062,7 @@ for _,p in ipairs(Players:GetPlayers())do
 if p~=LocalPlayer then UpdateChinHat(p)end
 end
 UpdateBackAlert()
-UpdateBackArrowESP()
+if Connections.UpdateBackArrowESP then Connections.UpdateBackArrowESP() end
 if Settings.Fly then
 if not FlyVelocity or not FlyGyro or not FlyRoot or not FlyRoot.Parent then StartFly()end
 if FlyVelocity and FlyGyro and FlyRoot then
