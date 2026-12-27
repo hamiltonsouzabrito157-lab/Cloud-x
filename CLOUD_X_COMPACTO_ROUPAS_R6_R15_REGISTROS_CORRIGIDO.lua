@@ -283,7 +283,7 @@ NameColor="Branco",NameSize=13,
 ChamsColor="Roxo",ChamsTransparency=0.65,
 HealthWidth=4,
 SkeletonColor="Roxo",SkeletonThickness=2,
-BackAlert=false,ShowFOV=false,FOV=120,
+BackAlert=false,BackArrowESP=false,ShowFOV=false,FOV=120,
 CustomAimEnabled=false,CrosshairStyle="Cruz",CrosshairColor="Roxo",CrosshairSize=12,CrosshairThickness=2,CrosshairGap=4,
 AimAssist=false,AimPart="Head",AimSmooth=0.18,AimPriority="Mira",
 PredictionEnabled=false,PredictionTime=0.15,IgnoreDead=true,IgnoreTeam=false,
@@ -1058,7 +1058,7 @@ do
 end
 
 AddSection(VisualPage,"Alertas",2)
-Toggles(AddGrid(VisualPage,3,40,3),Settings,{{"Alerta atrás","BackAlert"}})
+Toggles(AddGrid(VisualPage,2,40,3),Settings,{{"Alerta clássico","BackAlert"},{"Alerta direcional","BackArrowESP"}})
 
 -- MIRA PERSONALIZADA (APENAS VISUAL)
 do
@@ -1732,7 +1732,88 @@ Connect(Players.PlayerAdded,CreateESP)
 Connect(Players.PlayerRemoving,function(p)
 RemoveESP(p)
 RemoveChinHat(p)
+local marker=BackArrowMarkers and BackArrowMarkers[p]
+if marker and marker.Frame then marker.Frame:Destroy() end
+if BackArrowMarkers then BackArrowMarkers[p]=nil end
 end)-- CLOUD X COMPACTO 6/7
+local BackArrowMarkers={}
+
+local function UpdateBackArrowESP()
+    local camera=workspace.CurrentCamera
+    if not Settings.BackArrowESP or not camera or not ScreenGui.Parent then
+        for _,marker in pairs(BackArrowMarkers) do marker.Frame.Visible=false end
+        return
+    end
+    local viewport=camera.ViewportSize
+    local leftList,rightList={},{}
+    local origin=camera.CFrame
+    for _,player in ipairs(Players:GetPlayers()) do
+        if player~=LocalPlayer and IsValidPlayer(player) then
+            local character=player.Character
+            local root=character and character:FindFirstChild("HumanoidRootPart")
+            if root then
+                local relative=origin:PointToObjectSpace(root.Position)
+                local distance=(root.Position-origin.Position).Magnitude
+                -- Roblox usa -Z como frente da câmera; Z positivo indica que está atrás.
+                if relative.Z>0 and distance<=(Settings.ESPMaxDistance or 1500) then
+                    local side=relative.X>=0 and "right" or "left"
+                    local entry={Player=player,Distance=distance,Side=side}
+                    table.insert(side=="right" and rightList or leftList,entry)
+                end
+            end
+        end
+    end
+    local function sortByDistance(list)
+        table.sort(list,function(a,b) return a.Distance<b.Distance end)
+    end
+    sortByDistance(leftList)
+    sortByDistance(rightList)
+    local function drawList(list,side)
+        for index,entry in ipairs(list) do
+            if index>8 then break end
+            local player=entry.Player
+            local marker=BackArrowMarkers[player]
+            if not marker then
+                local frame=New("Frame",{
+                    Name="CloudX_BackArrow_"..tostring(player.UserId),
+                    Size=UO(142,27),BackgroundColor3=RGB(25,17,32),
+                    BackgroundTransparency=0.12,BorderSizePixel=0,
+                    ZIndex=45
+                },ScreenGui)
+                Corner(frame,7)
+                local stroke=New("UIStroke",{Color=RGB(245,65,85),Thickness=1.2,Transparency=0.12},frame)
+                local arrow=New("TextLabel",{
+                    Position=UO(4,0),Size=UO(20,27),BackgroundTransparency=1,
+                    Text=side=="right" and "▶" or "◀",TextColor3=RGB(255,65,85),
+                    TextSize=16,Font=GB,ZIndex=46
+                },frame)
+                local label=New("TextLabel",{
+                    Position=UO(25,0),Size=U2(1,-29,1,0),BackgroundTransparency=1,
+                    TextColor3=WHITE,TextSize=10,Font=GB,
+                    TextXAlignment=Enum.TextXAlignment.Left,
+                    TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=46
+                },frame)
+                marker={Frame=frame,Arrow=arrow,Label=label}
+                BackArrowMarkers[player]=marker
+            end
+            marker.Arrow.Text=side=="right" and "▶" or "◀"
+            marker.Label.Text=player.Name.."  •  "..math.floor(entry.Distance).." studs"
+            local x=side=="right" and math.max(4,viewport.X-148) or 4
+            local y=math.clamp(58+(index-1)*32,48,math.max(48,viewport.Y-34))
+            marker.Frame.Position=UO(x,y)
+            marker.Frame.Visible=true
+        end
+    end
+    local visible={}
+    for _,entry in ipairs(leftList) do visible[entry.Player]=true end
+    for _,entry in ipairs(rightList) do visible[entry.Player]=true end
+    for player,marker in pairs(BackArrowMarkers) do
+        if not visible[player] or not player.Parent then marker.Frame.Visible=false end
+    end
+    drawList(leftList,"left")
+    drawList(rightList,"right")
+end
+
 local function UpdateBackAlert()
 local c=LocalPlayer.Character
 local r=c and c:FindFirstChild("HumanoidRootPart")
@@ -1968,6 +2049,7 @@ for _,p in ipairs(Players:GetPlayers())do
 if p~=LocalPlayer then UpdateChinHat(p)end
 end
 UpdateBackAlert()
+UpdateBackArrowESP()
 if Settings.Fly then
 if not FlyVelocity or not FlyGyro or not FlyRoot or not FlyRoot.Parent then StartFly()end
 if FlyVelocity and FlyGyro and FlyRoot then
