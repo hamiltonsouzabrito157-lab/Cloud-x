@@ -543,7 +543,7 @@ Sidebar.ScrollBarImageColor3=Colors.Accent
 end
 UpdateLayout()
 Connect(Camera:GetPropertyChangedSignal("ViewportSize"),UpdateLayout)
-local Toast=New("TextLabel",{AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,14),Size=UO(230,34),Text="",TextSize=12,Font=GB,Visible=false,ZIndex=60},ScreenGui)
+local Toast=New("TextLabel",{AnchorPoint=V2(0.5,0),Position=U2(0.5,0,0,14),Size=UO(280,54),Text="",TextSize=10,TextWrapped=true,Font=GB,Visible=false,ZIndex=60},ScreenGui)
 Bind(Toast,"BackgroundColor3","Card")
 Bind(Toast,"TextColor3","Text")
 Corner(Toast,10)
@@ -578,9 +578,37 @@ local r=Card("Frame",{Size=U2(1,0,0,h),LayoutOrder=o or 0},par)
 Txt(r,{Position=top and UO(12,8) or UO(12,0),Size=top and U2(1,-24,0,18) or U2(0.5,-12,1,0),Text=t,TextSize=12,Font=G,TextXAlignment=LEFT},"Text")
 return r
 end
+local FunctionHelp={
+AimAssist="Assistência de mira: orienta a câmera conforme as opções configuradas. A prévia é apenas demonstrativa.",
+PredictionEnabled="Antecipação: estima a posição futura do alvo usando o tempo configurado.",
+IgnoreDead="Ignora personagens sem vida.",
+IgnoreTeam="Ignora jogadores da mesma equipe, quando o jogo fornece equipes.",
+ShowFOV="Mostra o círculo do campo de visão da assistência de mira.",
+ESP="Ativa ou desativa o conjunto principal de ESP para jogadores.",
+Boxes="Desenha uma caixa ao redor do personagem.",
+Lines="Desenha uma linha entre a tela e a posição do personagem.",
+Names="Mostra o nome do jogador e sua distância.",
+Chams="Destaca visualmente o personagem com um efeito de cor.",
+HealthESP="Mostra a barra de vida do personagem.",
+SkeletonESP="Desenha as articulações e conexões do esqueleto.",
+ChinHat="Mostra o efeito wireframe acima da cabeça.",
+NPCESP="Ativa a identificação visual de NPCs.",
+NPCESPNames="Mostra nome e distância dos NPCs identificados.",
+NPCESPHighlight="Destaca os NPCs identificados.",
+BackAlert="Mostra um aviso quando há jogador atrás de você.",
+BackArrowESP="Mostra um indicador direcional para jogadores fora do campo de visão.",
+CustomAimEnabled="Ativa uma mira personalizada apenas visual, no centro da tela."
+}
+local function ShowFunctionHelp(title,key)
+    Notify(title..": "..(FunctionHelp[key] or "Informações sobre esta função."))
+end
+
 local function AddToggle(par,t,tbl,key,o)
 local c=Card("TextButton",{Size=U2(1,0,0,40),Text="",AutoButtonColor=false,LayoutOrder=o or 0},par)
-Txt(c,{Position=UO(10,0),Size=U2(1,-52,1,0),Text=t,TextSize=12,Font=G,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd},"Text")
+Txt(c,{Position=UO(10,0),Size=U2(1,-78,1,0),Text=t,TextSize=12,Font=G,TextXAlignment=LEFT,TextTruncate=Enum.TextTruncate.AtEnd},"Text")
+local info=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-46,0.5,0),Size=UO(20,22),Text="ⓘ",TextSize=15,Font=GB,BackgroundTransparency=1,AutoButtonColor=false},c)
+Bind(info,"TextColor3","Muted")
+info.Activated:Connect(function() ShowFunctionHelp(t,key) end)
 local sw=New("Frame",{AnchorPoint=V2(1,0.5),Position=U2(1,-8,0.5,0),Size=UO(32,18),BorderSizePixel=0},c)
 Corner(sw,9)
 local kn=New("Frame",{AnchorPoint=V2(0,0.5),Size=UO(14,14),BackgroundColor3=WHITE,BorderSizePixel=0},sw)
@@ -716,7 +744,10 @@ local function AddESPOption(parent,title,key,order,build)
 local wrap=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,LayoutOrder=order},parent)
 List(wrap,4)
 local head=Card("Frame",{Size=U2(1,0,0,42)},wrap)
-local name=Txt(head,{Position=UO(11,0),Size=U2(1,-105,1,0),Text=title,TextSize=12,Font=GB,TextXAlignment=LEFT},"Text")
+local name=Txt(head,{Position=UO(11,0),Size=U2(1,-132,1,0),Text=title,TextSize=12,Font=GB,TextXAlignment=LEFT},"Text")
+local info=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-78,0.5,0),Size=UO(20,24),Text="ⓘ",TextSize=15,Font=GB,BackgroundTransparency=1,AutoButtonColor=false},head)
+Bind(info,"TextColor3","Muted")
+info.Activated:Connect(function() ShowFunctionHelp(title,key) end)
 local switch=New("TextButton",{AnchorPoint=V2(1,0.5),Position=U2(1,-43,0.5,0),Size=UO(32,20),Text="",AutoButtonColor=false,BorderSizePixel=0},head)
 Corner(switch,10)
 local knob=New("Frame",{AnchorPoint=V2(0,0.5),Position=U2(0,3,0.5,0),Size=UO(14,14),BackgroundColor3=WHITE,BorderSizePixel=0},switch)
@@ -937,12 +968,12 @@ do
     local ArmR=Part(Avatar,"ArmR",UO(69,34),UO(12,48),RGB(225,180,145),0)
     local LegL=Part(Avatar,"LegL",UO(25,82),UO(15,42),RGB(35,35,50),0)
     local LegR=Part(Avatar,"LegR",UO(48,82),UO(15,42),RGB(35,35,50),0)
-    local Box=New("Frame",{Position=UO(Avatar.Position.X.Offset-5,Avatar.Position.Y.Offset-4),Size=UO(98,160),BackgroundTransparency=1,Visible=false},Stage)
+    local Box=New("Frame",{Position=UO(-5,-5),Size=UO(98,160),BackgroundTransparency=1,Visible=false},Avatar)
     Box.AnchorPoint=V2(0,0)
     local BoxStroke=New("UIStroke",{Color=Colors.Accent,Thickness=1.5},Box)
-    local NameTag=Txt(Stage,{AnchorPoint=V2(0.5,1),Position=US(0.62,0.18),Size=UO(150,18),Text="Player123",TextSize=11,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
-    local DistanceTag=Txt(Stage,{AnchorPoint=V2(0.5,0),Position=US(0.62,0.19),Size=UO(120,16),Text="128 studs",TextSize=10,Font=G,TextXAlignment=Enum.TextXAlignment.Center},"Text")
-    local HealthBg=Part(Stage,"HealthBg",UO(Avatar.Position.X.Offset+2,Avatar.Position.Y.Offset+24),UO(5,116),RGB(45,45,55),0)
+    local NameTag=Txt(Avatar,{AnchorPoint=V2(0.5,1),Position=US(0.5,-0.02),Size=UO(150,18),Text="Player123",TextSize=11,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
+    local DistanceTag=Txt(Avatar,{AnchorPoint=V2(0.5,0),Position=US(0.5,0),Size=UO(120,16),Text="128 studs",TextSize=10,Font=G,TextXAlignment=Enum.TextXAlignment.Center},"Text")
+    local HealthBg=Part(Avatar,"HealthBg",UO(1,30),UO(5,116),RGB(45,45,55),0)
     local HealthFill=Part(HealthBg,"HealthFill",UO(0,0),U2(1,0,0.78,0),RGB(40,220,100),0)
     local Tracer=Part(Stage,"Tracer",US(0.5,1),UO(2,80),Colors.Accent,0)
     Tracer.AnchorPoint=V2(0.5,1)
