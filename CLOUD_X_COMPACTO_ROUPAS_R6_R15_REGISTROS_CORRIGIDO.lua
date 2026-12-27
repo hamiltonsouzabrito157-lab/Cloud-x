@@ -997,7 +997,7 @@ do
         local d=b.b-b.a
         b.line.Position=UO((b.a.X+b.b.X)/2-1.5,(b.a.Y+b.b.Y)/2-5)
         b.line.Size=UO(3,d.Magnitude+10)
-        b.line.Rotation=math.deg(math.atan2(d.Y,d.X))-90
+        b.line.Rotation=math.deg(math.atan(d.Y,d.X))-90
     end
     for _,b in ipairs(Skeleton) do SetBone(b) end
     local function RefreshPreview()
