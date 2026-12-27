@@ -1768,19 +1768,27 @@ Connections.UpdateBackArrowESP=function()
                     if not marker then
                         local rootFrame=New("Frame",{
                             Name="CloudX_Directional_"..tostring(player.UserId),
-                            Size=UO(116,52),BackgroundTransparency=1,
+                            Size=UO(96,48),BackgroundTransparency=1,
                             BorderSizePixel=0,ZIndex=45
                         },ScreenGui)
                         local name=New("TextLabel",{
-                            Position=UO(0,0),Size=UO(116,17),
+                            Position=UO(0,0),Size=UO(96,13),
                             BackgroundTransparency=1,Text=player.Name,
                             TextColor3=WHITE,TextStrokeColor3=Color3.new(0,0,0),
-                            TextStrokeTransparency=0,TextSize=12,Font=GB,
+                            TextStrokeTransparency=0,TextSize=10,Font=GB,
                             TextXAlignment=Enum.TextXAlignment.Center,
                             TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=47
                         },rootFrame)
+                        local distanceLabel=New("TextLabel",{
+                            Position=UO(0,13),Size=UO(96,11),
+                            BackgroundTransparency=1,Text="0 studs",
+                            TextColor3=RGB(220,220,220),TextStrokeColor3=Color3.new(0,0,0),
+                            TextStrokeTransparency=0,TextSize=9,Font=GB,
+                            TextXAlignment=Enum.TextXAlignment.Center,
+                            ZIndex=47
+                        },rootFrame)
                         local healthBack=New("Frame",{
-                            Position=UO(19,18),Size=UO(78,5),
+                            Position=UO(19,25),Size=UO(58,4),
                             BackgroundColor3=RGB(45,45,45),
                             BackgroundTransparency=0.1,BorderSizePixel=0,ZIndex=46
                         },rootFrame)
@@ -1791,25 +1799,26 @@ Connections.UpdateBackArrowESP=function()
                         },healthBack)
                         Corner(healthFill,3)
                         local arrow=New("TextLabel",{
-                            Position=UO(43,25),Size=UO(30,25),
+                            Position=UO(36,31),Size=UO(24,17),
                             BackgroundTransparency=1,Text="▲",
                             TextColor3=RGB(255,55,75),
                             TextStrokeColor3=Color3.new(0,0,0),
-                            TextStrokeTransparency=0,TextSize=23,Font=GB,
+                            TextStrokeTransparency=0,TextSize=18,Font=GB,
                             TextXAlignment=Enum.TextXAlignment.Center,
                             TextYAlignment=Enum.TextYAlignment.Center,ZIndex=48
                         },rootFrame)
-                        marker={Root=rootFrame,Name=name,Health=healthFill,Arrow=arrow}
+                        marker={Root=rootFrame,Name=name,Distance=distanceLabel,Health=healthFill,Arrow=arrow}
                         Connections.BackArrowMarkers[player]=marker
                     end
                     marker.Name.Text=player.Name
+                    marker.Distance.Text=tostring(math.floor(distance)).." studs"
                     local healthRatio=math.clamp(humanoid.Health/math.max(humanoid.MaxHealth,1),0,1)
                     marker.Health.Size=US(healthRatio,1)
                     marker.Health.BackgroundColor3=healthRatio>0.5 and RGB(35,230,85) or (healthRatio>0.25 and RGB(255,190,45) or RGB(255,65,65))
                     marker.Arrow.Rotation=math.deg(angle)
                     marker.Root.Position=UO(
-                        math.clamp(px-58,2,viewport.X-118),
-                        math.clamp(py-26,2,viewport.Y-54)
+                        math.clamp(px-48,2,viewport.X-98),
+                        math.clamp(py-24,2,viewport.Y-50)
                     )
                     marker.Root.Visible=true
                     visible[player]=true
