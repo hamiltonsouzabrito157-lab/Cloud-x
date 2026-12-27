@@ -916,6 +916,108 @@ AddSlider(a,"Antecipação",Settings,"PredictionTime",0,0.5,0.05,5)
 end
 
 -- ESP DISPLAY: PAINEL PRINCIPAL RECOLHÍVEL
+-- PRÉ-VISUALIZAÇÃO INTERATIVA DA ESP (DEMONSTRAÇÃO VISUAL)
+do
+    local Preview=Card("Frame",{Size=U2(1,0,0,224),LayoutOrder=0},VisualPage)
+    Stroke(Preview,"Accent",1.2,0.25)
+    Txt(Preview,{Position=UO(12,7),Size=U2(1,-24,0,20),Text="PRÉ-VISUALIZAÇÃO  •  PERSONAGEM",TextSize=11,Font=GB,TextXAlignment=LEFT},"Accent")
+    local Stage=New("Frame",{Position=UO(8,32),Size=U2(1,-16,1,-40),BackgroundColor3=RGB(13,10,23),BackgroundTransparency=0.12,BorderSizePixel=0,ClipsDescendants=true},Preview)
+    Corner(Stage,9)
+    local function Part(parent,name,pos,size,color,transparency)
+        return New("Frame",{Name=name,Position=pos,Size=size,BackgroundColor3=color or RGB(165,75,255),BackgroundTransparency=transparency or 0,BorderSizePixel=0},parent)
+    end
+    local Avatar=New("Frame",{Name="PreviewAvatar",AnchorPoint=V2(0.5,0.5),Position=US(0.62,0.57),Size=UO(88,150),BackgroundTransparency=1},Stage)
+    local Glow=Part(Avatar,"Chams",UO(8,14),UO(72,132),RGB(160,40,255),0.65)
+    Corner(Glow,12)
+    local Head=Part(Avatar,"Head",UO(30,0),UO(28,28),RGB(225,180,145),0)
+    Corner(Head,7)
+    local Body=Part(Avatar,"Body",UO(22,32),UO(44,48),RGB(45,55,85),0)
+    Corner(Body,6)
+    local ArmL=Part(Avatar,"ArmL",UO(7,34),UO(12,48),RGB(225,180,145),0)
+    local ArmR=Part(Avatar,"ArmR",UO(69,34),UO(12,48),RGB(225,180,145),0)
+    local LegL=Part(Avatar,"LegL",UO(25,82),UO(15,42),RGB(35,35,50),0)
+    local LegR=Part(Avatar,"LegR",UO(48,82),UO(15,42),RGB(35,35,50),0)
+    local Box=New("Frame",{Position=UO(Avatar.Position.X.Offset-5,Avatar.Position.Y.Offset-4),Size=UO(98,160),BackgroundTransparency=1,Visible=false},Stage)
+    Box.AnchorPoint=V2(0,0)
+    local BoxStroke=New("UIStroke",{Color=Colors.Accent,Thickness=1.5},Box)
+    local NameTag=Txt(Stage,{AnchorPoint=V2(0.5,1),Position=US(0.62,0.18),Size=UO(150,18),Text="Player123",TextSize=11,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
+    local DistanceTag=Txt(Stage,{AnchorPoint=V2(0.5,0),Position=US(0.62,0.19),Size=UO(120,16),Text="128 studs",TextSize=10,Font=G,TextXAlignment=Enum.TextXAlignment.Center},"Text")
+    local HealthBg=Part(Stage,"HealthBg",UO(Avatar.Position.X.Offset+2,Avatar.Position.Y.Offset+24),UO(5,116),RGB(45,45,55),0)
+    local HealthFill=Part(HealthBg,"HealthFill",UO(0,0),U2(1,0,0.78,0),RGB(40,220,100),0)
+    local Tracer=Part(Stage,"Tracer",US(0.5,1),UO(2,80),Colors.Accent,0)
+    Tracer.AnchorPoint=V2(0.5,1)
+    Tracer.Rotation=0
+    local AimBadge=Card("Frame",{AnchorPoint=V2(1,0),Position=U2(1,-8,0,8),Size=UO(128,34),Visible=false},Stage)
+    Stroke(AimBadge,"Accent",1,0.2)
+    Txt(AimBadge,{Position=UO(6,0),Size=U2(1,-12,1,0),Text="◎ Assistência ativa",TextSize=9,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
+    local Cross=Txt(Stage,{AnchorPoint=V2(0.5,0.5),Position=US(0.62,0.56),Size=UO(24,24),Text="⌖",TextSize=24,Font=GB,TextXAlignment=Enum.TextXAlignment.Center},"Accent")
+    local Skeleton={}
+    local function Bone(a,b)
+        local line=Part(Avatar,"Bone",UO(0,0),UO(3,10),Colors.Accent,0)
+        line.AnchorPoint=V2(0.5,0.5)
+        Skeleton[#Skeleton+1]={line=line,a=a,b=b}
+    end
+    Bone(V2(44,27),V2(44,55))
+    Bone(V2(44,39),V2(13,52))
+    Bone(V2(44,39),V2(75,52))
+    Bone(V2(44,55),V2(32,88))
+    Bone(V2(44,55),V2(56,88))
+    local function SetBone(b)
+        local d=b.b-b.a
+        b.line.Position=UO((b.a.X+b.b.X)/2-1.5,(b.a.Y+b.b.Y)/2-5)
+        b.line.Size=UO(3,d.Magnitude+10)
+        b.line.Rotation=math.deg(math.atan2(d.Y,d.X))-90
+    end
+    for _,b in ipairs(Skeleton) do SetBone(b) end
+    local function RefreshPreview()
+        local esp=Settings.ESP==true
+        local boxOn=esp and Settings.Boxes==true
+        local skeletonOn=esp and Settings.SkeletonESP==true
+        local nameOn=esp and Settings.Names==true
+        local healthOn=esp and Settings.HealthESP==true
+        local linesOn=esp and Settings.Lines==true
+        local chamsOn=esp and Settings.Chams==true
+        Box.Visible=boxOn
+        BoxStroke.Color=ESPColor(Settings.BoxColor or "Roxo")
+        for _,b in ipairs(Skeleton) do
+            b.line.Visible=skeletonOn
+            b.line.BackgroundColor3=ESPColor(Settings.SkeletonColor or "Roxo")
+            b.line.Size=UO(Settings.SkeletonThickness or 2,b.line.Size.Y.Offset)
+            SetBone(b)
+        end
+        NameTag.Visible=nameOn
+        NameTag.TextColor3=ESPColor(Settings.NameColor or "Branco")
+        DistanceTag.Visible=nameOn
+        Glow.Visible=chamsOn
+        Glow.BackgroundColor3=ESPColor(Settings.ChamsColor or "Roxo")
+        Glow.BackgroundTransparency=Settings.ChamsTransparency or 0.65
+        HealthBg.Visible=healthOn
+        Tracer.Visible=linesOn
+        Tracer.BackgroundColor3=ESPColor(Settings.LineColor or "Roxo")
+        AimBadge.Visible=Settings.AimAssist==true
+        Cross.Visible=Settings.CustomAimEnabled==true
+        Cross.TextColor3=ESPColor(Settings.CrosshairColor or "Roxo")
+        if Settings.ESP~=true then
+            Box.Visible=false
+            for _,b in ipairs(Skeleton) do b.line.Visible=false end
+            NameTag.Visible=false
+            DistanceTag.Visible=false
+            Glow.Visible=false
+            HealthBg.Visible=false
+            Tracer.Visible=false
+        end
+    end
+    local tick=0
+    Connect(RunService.Heartbeat,function(dt)
+        tick=tick+dt
+        if tick<0.12 then return end
+        tick=0
+        if Preview.Parent then RefreshPreview() end
+    end)
+    local Info=Txt(Stage,{Position=UO(8,Stage.AbsoluteSize.Y-22),Size=U2(1,-16,0,14),Text="Prévia ilustrativa • alterações aparecem aqui",TextSize=8,Font=G,TextXAlignment=Enum.TextXAlignment.Left},"Muted")
+    Info.AnchorPoint=V2(0,1)
+end
+
 local ESPDisplay=New("Frame",{Size=U2(1,0,0,0),AutomaticSize=AY,BackgroundTransparency=1,LayoutOrder=1},VisualPage)
 List(ESPDisplay,7)
 local ESPDisplayButton=Card("TextButton",{Size=U2(1,0,0,42),Text="",AutoButtonColor=false,LayoutOrder=1},ESPDisplay)
