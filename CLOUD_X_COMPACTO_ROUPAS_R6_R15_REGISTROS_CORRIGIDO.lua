@@ -1733,7 +1733,7 @@ Connect(Players.PlayerRemoving,function(p)
 RemoveESP(p)
 RemoveChinHat(p)
 local marker=BackArrowMarkers and BackArrowMarkers[p]
-if marker and marker.Frame then marker.Frame:Destroy() end
+if marker and marker.Root then marker.Root:Destroy() end
 if BackArrowMarkers then BackArrowMarkers[p]=nil end
 end)-- CLOUD X COMPACTO 6/7
 local BackArrowMarkers={}
@@ -1741,82 +1741,90 @@ local BackArrowMarkers={}
 local function UpdateBackArrowESP()
     local camera=workspace.CurrentCamera
     if not Settings.BackArrowESP or not camera or not ScreenGui.Parent then
-        for _,marker in pairs(BackArrowMarkers) do marker.Frame.Visible=false end
+        for _,marker in pairs(BackArrowMarkers) do marker.Root.Visible=false end
         return
     end
     local viewport=camera.ViewportSize
-    local leftList,rightList={},{}
-    local origin=camera.CFrame
+    local center=Vector2.new(viewport.X/2,viewport.Y/2)
+    local radiusX=math.max(24,center.X-78)
+    local radiusY=math.max(24,center.Y-76)
+    local visible={}
+    local cameraCF=camera.CFrame
     for _,player in ipairs(Players:GetPlayers()) do
         if player~=LocalPlayer and IsValidPlayer(player) then
             local character=player.Character
             local root=character and character:FindFirstChild("HumanoidRootPart")
-            if root then
-                local relative=origin:PointToObjectSpace(root.Position)
-                local distance=(root.Position-origin.Position).Magnitude
-                -- Roblox usa -Z como frente da câmera; Z positivo indica que está atrás.
-                if relative.Z>0 and distance<=(Settings.ESPMaxDistance or 1500) then
-                    local side=relative.X>=0 and "right" or "left"
-                    local entry={Player=player,Distance=distance,Side=side}
-                    table.insert(side=="right" and rightList or leftList,entry)
+            local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+            if root and humanoid then
+                local offset=root.Position-cameraCF.Position
+                local distance=offset.Magnitude
+                if distance<=(Settings.ESPMaxDistance or 1500) and distance>0 then
+                    local localDir=cameraCF:VectorToObjectSpace(offset.Unit)
+                    local angle=math.atan2(localDir.X,-localDir.Z)
+                    local dx,dy=math.sin(angle),-math.cos(angle)
+                    local edgeScale=1/math.max(math.abs(dx)/radiusX,math.abs(dy)/radiusY,0.001)
+                    local px,py=center.X+dx*edgeScale,center.Y+dy*edgeScale
+                    local marker=BackArrowMarkers[player]
+                    if not marker then
+                        local rootFrame=New("Frame",{
+                            Name="CloudX_Directional_"..tostring(player.UserId),
+                            Size=UO(116,52),BackgroundTransparency=1,
+                            BorderSizePixel=0,ZIndex=45
+                        },ScreenGui)
+                        local name=New("TextLabel",{
+                            Position=UO(0,0),Size=UO(116,17),
+                            BackgroundTransparency=1,Text=player.Name,
+                            TextColor3=WHITE,TextStrokeColor3=Color3.new(0,0,0),
+                            TextStrokeTransparency=0,TextSize=12,Font=GB,
+                            TextXAlignment=Enum.TextXAlignment.Center,
+                            TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=47
+                        },rootFrame)
+                        local healthBack=New("Frame",{
+                            Position=UO(19,18),Size=UO(78,5),
+                            BackgroundColor3=RGB(45,45,45),
+                            BackgroundTransparency=0.1,BorderSizePixel=0,ZIndex=46
+                        },rootFrame)
+                        Corner(healthBack,3)
+                        local healthFill=New("Frame",{
+                            Size=US(1,1),BackgroundColor3=RGB(35,230,85),
+                            BorderSizePixel=0,ZIndex=47
+                        },healthBack)
+                        Corner(healthFill,3)
+                        local arrow=New("TextLabel",{
+                            Position=UO(43,25),Size=UO(30,25),
+                            BackgroundTransparency=1,Text="▲",
+                            TextColor3=RGB(255,55,75),
+                            TextStrokeColor3=Color3.new(0,0,0),
+                            TextStrokeTransparency=0,TextSize=23,Font=GB,
+                            TextXAlignment=Enum.TextXAlignment.Center,
+                            TextYAlignment=Enum.TextYAlignment.Center,ZIndex=48
+                        },rootFrame)
+                        marker={Root=rootFrame,Name=name,Health=healthFill,Arrow=arrow}
+                        BackArrowMarkers[player]=marker
+                    end
+                    marker.Name.Text=player.Name
+                    local healthRatio=math.clamp(humanoid.Health/math.max(humanoid.MaxHealth,1),0,1)
+                    marker.Health.Size=US(healthRatio,1)
+                    marker.Health.BackgroundColor3=healthRatio>0.5 and RGB(35,230,85) or (healthRatio>0.25 and RGB(255,190,45) or RGB(255,65,65))
+                    marker.Arrow.Rotation=math.deg(angle)
+                    marker.Root.Position=UO(
+                        math.clamp(px-58,2,viewport.X-118),
+                        math.clamp(py-26,2,viewport.Y-54)
+                    )
+                    marker.Root.Visible=true
+                    visible[player]=true
                 end
             end
         end
     end
-    local function sortByDistance(list)
-        table.sort(list,function(a,b) return a.Distance<b.Distance end)
-    end
-    sortByDistance(leftList)
-    sortByDistance(rightList)
-    local function drawList(list,side)
-        for index,entry in ipairs(list) do
-            if index>8 then break end
-            local player=entry.Player
-            local marker=BackArrowMarkers[player]
-            if not marker then
-                local frame=New("Frame",{
-                    Name="CloudX_BackArrow_"..tostring(player.UserId),
-                    Size=UO(142,27),BackgroundColor3=RGB(25,17,32),
-                    BackgroundTransparency=0.12,BorderSizePixel=0,
-                    ZIndex=45
-                },ScreenGui)
-                Corner(frame,7)
-                local stroke=New("UIStroke",{Color=RGB(245,65,85),Thickness=1.2,Transparency=0.12},frame)
-                local arrow=New("TextLabel",{
-                    Position=UO(4,0),Size=UO(20,27),BackgroundTransparency=1,
-                    Text=side=="right" and "▶" or "◀",TextColor3=RGB(255,65,85),
-                    TextSize=16,Font=GB,ZIndex=46
-                },frame)
-                local label=New("TextLabel",{
-                    Position=UO(25,0),Size=U2(1,-29,1,0),BackgroundTransparency=1,
-                    TextColor3=WHITE,TextSize=10,Font=GB,
-                    TextXAlignment=Enum.TextXAlignment.Left,
-                    TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=46
-                },frame)
-                marker={Frame=frame,Arrow=arrow,Label=label}
-                BackArrowMarkers[player]=marker
-            end
-            marker.Arrow.Text=side=="right" and "▶" or "◀"
-            marker.Label.Text=player.Name.."  •  "..math.floor(entry.Distance).." studs"
-            local x=side=="right" and math.max(4,viewport.X-148) or 4
-            local y=math.clamp(58+(index-1)*32,48,math.max(48,viewport.Y-34))
-            marker.Frame.Position=UO(x,y)
-            marker.Frame.Visible=true
-        end
-    end
-    local visible={}
-    for _,entry in ipairs(leftList) do visible[entry.Player]=true end
-    for _,entry in ipairs(rightList) do visible[entry.Player]=true end
     for player,marker in pairs(BackArrowMarkers) do
         if not player.Parent then
-            marker.Frame:Destroy()
+            marker.Root:Destroy()
             BackArrowMarkers[player]=nil
         elseif not visible[player] then
-            marker.Frame.Visible=false
+            marker.Root.Visible=false
         end
     end
-    drawList(leftList,"left")
-    drawList(rightList,"right")
 end
 
 local function UpdateBackAlert()
